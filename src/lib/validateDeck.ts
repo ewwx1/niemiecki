@@ -1,6 +1,7 @@
+import { stripUmlauts } from './answer'
 import { ARTICLES, type Article, type ChapterDeck, type StoryScene, type StoryStep, type WordItem } from '../types'
 
-export type ValidationResult = { ok: true; decks: ChapterDeck[] } | { ok: false; errors: string[] }
+export type ValidationResult = { ok: true; decks: ChapterDeck[]; convertedUmlauts: boolean } | { ok: false; errors: string[] }
 
 const MAX_ERRORS = 25
 
@@ -21,6 +22,11 @@ export function parseDeckJson(text: string): ValidationResult {
     const msg = e instanceof Error ? e.message : String(e)
     return { ok: false, errors: [`Niepoprawny JSON: ${msg}`] }
   }
+
+  // Aplikacja nie używa ä/ö/ü/ß: każdy tekst w zestawie jest zamieniany na a/o/u/ss.
+  const before = JSON.stringify(data)
+  data = deepStripUmlauts(data)
+  const convertedUmlauts = JSON.stringify(data) !== before
 
   const errors: string[] = []
   const rawDecks = Array.isArray(data) ? data : [data]
@@ -43,7 +49,14 @@ export function parseDeckJson(text: string): ValidationResult {
     if (errors.length > MAX_ERRORS) shown.push(`…i ${errors.length - MAX_ERRORS} kolejnych błędów.`)
     return { ok: false, errors: shown }
   }
-  return { ok: true, decks }
+  return { ok: true, decks, convertedUmlauts }
+}
+
+function deepStripUmlauts(v: unknown): unknown {
+  if (typeof v === 'string') return stripUmlauts(v)
+  if (Array.isArray(v)) return v.map(deepStripUmlauts)
+  if (isObj(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deepStripUmlauts(x)]))
+  return v
 }
 
 function path(base: string, key: string) {

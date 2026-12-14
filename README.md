@@ -23,7 +23,7 @@ npm run build      # typecheck + build produkcyjny do dist/
 | **Importuj zestaw (JSON)** | Modal z walidacją struktury `ChapterDeck` (pojedynczy obiekt lub tablica) i eksportem z bieżącymi statystykami. |
 
 Skróty: `1`–`4` wybór odpowiedzi, `Enter` zatwierdzenie / dalej, `Esc` powrót, `H` tłumaczenie w scenkach.
-Przy wpisywaniu wielkość liter nie ma znaczenia, a `ae/oe/ue/ss` są równoważne `ä/ö/ü/ß`.
+Aplikacja nie używa niemieckich znaków: ä/ö/ü/ß są zapisane jako a/o/u/ss (także w importowanych zestawach, które są konwertowane automatycznie). Przy wpisywaniu wielkość liter nie ma znaczenia, a zapis ae/oe/ue też jest akceptowany.
 
 ## Struktura
 
@@ -52,8 +52,8 @@ src/
     { "id": "park", "title": "W parku", "settingDescription": "Spotykasz sąsiada z psem.",
       "steps": [
         { "promptGerman": "Das ist mein Hund.", "promptPolishHint": "To jest mój pies.",
-          "options": ["Oh, der Hund ist süß!", "Oh, die Hund ist süß!"],
-          "correctOption": "Oh, der Hund ist süß!", "explanation": "„Hund” to rodzaj męski." }
+          "options": ["Oh, der Hund ist suss!", "Oh, die Hund ist suss!"],
+          "correctOption": "Oh, der Hund ist suss!", "explanation": "„Hund” to rodzaj męski." }
       ] }
   ]
 }

@@ -32,8 +32,8 @@ const EXAMPLE: ChapterDeck = {
         {
           promptGerman: 'Das ist mein Hund.',
           promptPolishHint: 'To jest mój pies.',
-          options: ['Oh, der Hund ist süß!', 'Oh, die Hund ist süß!'],
-          correctOption: 'Oh, der Hund ist süß!',
+          options: ['Oh, der Hund ist suss!', 'Oh, die Hund ist suss!'],
+          correctOption: 'Oh, der Hund ist suss!',
           explanation: '„Hund” to rodzaj męski: der Hund.',
         },
       ],
@@ -110,7 +110,7 @@ function ImportTab({ store }: { store: AppStore }) {
     setSuccess(
       res.decks
         .map((d) => `${existing.has(d.id) ? 'Nadpisano' : 'Dodano'}: „${d.title}” (${nWords(d.words.length)}, ${nScenes(d.scenes.length)})`)
-        .join('\n'),
+        .join('\n') + (res.convertedUmlauts ? '\nZamieniono ä/ö/ü/ß na a/o/u/ss.' : ''),
     )
   }
 

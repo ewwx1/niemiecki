@@ -322,7 +322,7 @@ function SurvivalRound({
               </Button>
             </div>
             <div className="mt-2 flex items-center justify-between text-xs text-zinc-500">
-              <span>Możesz pisać ae/oe/ue zamiast ä/ö/ü i ss zamiast ß.</span>
+              <span>Wielkość liter i interpunkcja nie mają znaczenia.</span>
               <button type="button" disabled={!!feedback} onClick={() => answer('')} className="hover:text-zinc-300">
                 Nie wiem
               </button>

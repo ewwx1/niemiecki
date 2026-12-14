@@ -6,6 +6,10 @@ rekordy i liczniki błędów zapisują się w `localStorage` przeglądarki.
 
 ## Uruchomienie
 
+Wersja online: https://ewwx1.github.io/niemiecki/ (publikuje się automatycznie po każdej zmianie na `main`).
+
+Lokalnie:
+
 ```bash
 npm install
 npm run dev        # serwer deweloperski

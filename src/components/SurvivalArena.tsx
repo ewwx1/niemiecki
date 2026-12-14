@@ -315,15 +315,15 @@ function SurvivalRound({
                 autoCapitalize="off"
                 spellCheck={false}
                 placeholder="Wpisz po niemiecku…"
-                className="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-lg outline-none transition-colors focus:border-amber-400 disabled:opacity-60"
+                className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-lg outline-none transition-colors focus:border-amber-400 disabled:opacity-60"
               />
-              <Button type="submit" variant="primary" disabled={!!feedback || !typed.trim()}>
+              <Button type="submit" variant="primary" className="shrink-0" disabled={!!feedback || !typed.trim()}>
                 OK <span className="ml-1 opacity-70">↵</span>
               </Button>
             </div>
             <div className="mt-2 flex items-center justify-between text-xs text-zinc-500">
               <span>Wielkość liter i interpunkcja nie mają znaczenia.</span>
-              <button type="button" disabled={!!feedback} onClick={() => answer('')} className="hover:text-zinc-300">
+              <button type="button" disabled={!!feedback} onClick={() => answer('')} className="shrink-0 hover:text-zinc-300">
                 Nie wiem
               </button>
             </div>

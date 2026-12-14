@@ -48,3 +48,11 @@ export function scopeLabel(scope: Scope, decks: ChapterDeck[]): string {
   const d = decks.find((x) => x.id === scope.deckId)
   return d ? `${d.order}. ${d.title}` : 'Rozdział'
 }
+
+/** Słowo opanowane: było już ćwiczone i nie ma zaległych błędów. */
+export const isMastered = (w: PoolWord) => w.lastReviewed !== null && w.errorCount === 0
+
+export function masteryRatio(words: PoolWord[]): { mastered: number; total: number; ratio: number } {
+  const mastered = words.filter(isMastered).length
+  return { mastered, total: words.length, ratio: words.length ? mastered / words.length : 0 }
+}

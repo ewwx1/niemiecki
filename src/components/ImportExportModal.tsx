@@ -3,7 +3,7 @@ import type { AppStore } from '../hooks/useAppStore'
 import { scenes as nScenes, words as nWords } from '../lib/plural'
 import { parseDeckJson } from '../lib/validateDeck'
 import type { ChapterDeck } from '../types'
-import { Button } from './ui'
+import { Button, CrossIcon } from './ui'
 
 const EXAMPLE: ChapterDeck = {
   id: 'moj-zestaw',
@@ -56,7 +56,7 @@ export function ImportExportModal({ store, onClose }: { store: AppStore; onClose
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex animate-enter items-end justify-center bg-ink/25 p-3 backdrop-blur-sm sm:items-center sm:p-6"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -65,28 +65,28 @@ export function ImportExportModal({ store, onClose }: { store: AppStore; onClose
         role="dialog"
         aria-modal="true"
         aria-labelledby="ie-title"
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-2xl animate-pop flex-col overflow-hidden rounded-[28px] bg-paper shadow-[0_20px_60px_rgb(0_0_0/0.15)]"
       >
-        <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-3">
-          <h2 id="ie-title" className="font-semibold">
-            Zestawy JSON
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-2">
+          <h2 id="ie-title" className="text-[17px] font-semibold">
+            Zestawy
           </h2>
-          <div className="flex items-center gap-1 rounded-lg bg-zinc-950 p-1 text-sm">
+          <div className="flex items-center gap-0.5 rounded-full bg-mist p-1 text-sm">
             {(['import', 'export'] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
-                className={`rounded-md px-3 py-1 transition-colors ${tab === t ? 'bg-zinc-700 text-zinc-50' : 'text-zinc-400 hover:text-zinc-200'}`}
+                className={`min-h-9 rounded-full px-4 font-medium transition-all duration-200 ${tab === t ? 'bg-paper text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}
               >
                 {t === 'import' ? 'Import' : 'Eksport'}
               </button>
             ))}
           </div>
-          <button onClick={onClose} className="text-zinc-400 hover:text-zinc-100" aria-label="Zamknij">
-            ✕
+          <button onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-mist hover:text-ink" aria-label="Zamknij">
+            <CrossIcon className="h-4 w-4" />
           </button>
         </div>
-        <div className="overflow-y-auto p-5">{tab === 'import' ? <ImportTab store={store} /> : <ExportTab store={store} />}</div>
+        <div className="overflow-y-auto p-5 sm:p-6">{tab === 'import' ? <ImportTab store={store} /> : <ExportTab store={store} />}</div>
       </div>
     </div>
   )
@@ -115,10 +115,10 @@ function ImportTab({ store }: { store: AppStore }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm text-zinc-400">
-        Wklej obiekt <code className="text-zinc-200">ChapterDeck</code> albo tablicę takich obiektów. Zestaw o istniejącym{' '}
-        <code className="text-zinc-200">id</code> zostanie nadpisany (także wbudowany rozdział; można go później przywrócić w
+    <div className="flex flex-col gap-4">
+      <p className="text-[15px] text-ink-soft">
+        Wklej obiekt <code className="font-medium text-ink">ChapterDeck</code> albo tablicę takich obiektów. Zestaw o istniejącym{' '}
+        <code className="font-medium text-ink">id</code> zostanie nadpisany (także wbudowany rozdział; można go później przywrócić w
         zakładce Eksport).
       </p>
       <textarea
@@ -131,12 +131,12 @@ function ImportTab({ store }: { store: AppStore }) {
         spellCheck={false}
         rows={14}
         placeholder='{ "id": "...", "order": 7, "title": "...", "words": [...], "scenes": [...] }'
-        className="w-full resize-y rounded-lg border border-zinc-700 bg-zinc-950 p-3 font-mono text-xs leading-relaxed outline-none focus:border-amber-400"
+        className="w-full resize-y rounded-2xl border border-line bg-mist/60 p-4 font-mono text-[13px] leading-relaxed outline-none transition-colors focus:border-ink/40 focus:bg-paper"
       />
       {errors.length > 0 && (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200" role="alert">
-          <div className="mb-1 font-semibold">Nie zapisano. Popraw błędy:</div>
-          <ul className="list-disc space-y-0.5 pl-5 font-mono text-xs">
+        <div className="rounded-2xl border border-ink/20 p-4 text-[15px]" role="alert">
+          <div className="mb-2 font-semibold">Nie zapisano. Popraw:</div>
+          <ul className="list-disc space-y-1 pl-5 font-mono text-[13px] text-ink-soft">
             {errors.map((e, i) => (
               <li key={i}>{e}</li>
             ))}
@@ -144,7 +144,7 @@ function ImportTab({ store }: { store: AppStore }) {
         </div>
       )}
       {success && (
-        <div className="whitespace-pre-line rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-200" role="status">
+        <div className="whitespace-pre-line rounded-2xl bg-accent-soft p-4 text-[15px] font-medium text-ink" role="status">
           {success}
         </div>
       )}
@@ -190,13 +190,13 @@ function ExportTab({ store }: { store: AppStore }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm text-zinc-400">
+    <div className="flex flex-col gap-4">
+      <label className="flex flex-col gap-2 text-[15px] text-ink-soft">
         Zestaw (eksport zawiera bieżące errorCount i lastReviewed)
         <select
           value={deckId}
           onChange={(e) => setDeckId(e.target.value)}
-          className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-zinc-100 outline-none focus:border-amber-400"
+          className="min-h-11 rounded-2xl border border-line bg-paper px-4 text-ink outline-none focus:border-ink/40"
         >
           {store.decks.map((d) => (
             <option key={d.id} value={d.id}>
@@ -210,7 +210,7 @@ function ExportTab({ store }: { store: AppStore }) {
         readOnly
         value={json}
         rows={14}
-        className="w-full resize-y rounded-lg border border-zinc-700 bg-zinc-950 p-3 font-mono text-xs leading-relaxed text-zinc-300 outline-none"
+        className="w-full resize-y rounded-2xl border border-line bg-mist/60 p-4 font-mono text-[13px] leading-relaxed text-ink-soft outline-none"
       />
       <div className="flex flex-wrap justify-between gap-2">
         <div className="flex gap-2">
@@ -219,7 +219,7 @@ function ExportTab({ store }: { store: AppStore }) {
         </div>
         {isCustom && (
           <Button
-            variant="danger"
+            variant="quiet"
             onClick={() => {
               store.removeCustomDeck(deckId)
               if (!overridesBuiltin) setDeckId(store.decks.find((d) => d.id !== deckId)?.id ?? '')

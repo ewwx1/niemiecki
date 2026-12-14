@@ -4,7 +4,7 @@ import { plural } from '../lib/plural'
 import { shuffle } from '../lib/random'
 import type { ChapterDeck, StoryScene, StoryStep } from '../types'
 import { OptionButton } from './SurvivalArena'
-import { Button, Kbd, Panel, TimerBar } from './ui'
+import { BackLink, Button, CheckIcon, Chevron, CrossIcon, Eyebrow, Kbd, Panel, TimerBar } from './ui'
 
 export const STEP_SECONDS = 15
 
@@ -46,39 +46,38 @@ export function ContextSprint({ scenes, scopeLabel, showHints, onExit }: Props) 
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-5 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <button onClick={onExit} className="text-sm text-zinc-400 hover:text-zinc-200">
-          ← Menu <Kbd>Esc</Kbd>
-        </button>
-        <span className="text-xs text-zinc-500">{scopeLabel}</span>
+    <div className="mx-auto flex max-w-xl animate-enter flex-col gap-6">
+      <div className="flex items-center justify-between gap-4">
+        <BackLink onClick={onExit} label="Menu" />
+        <span className="truncate text-sm text-ink-soft">{scopeLabel}</span>
       </div>
-      <div>
-        <h2 className="text-2xl font-semibold">Context Sprint</h2>
-        <p className="text-sm text-zinc-400">
-          Krótkie dialogi krok po kroku. {STEP_SECONDS} s na każdą odpowiedź, po każdej krótkie wyjaśnienie reguły.
+      <div className="px-1">
+        <h1 className="text-[34px] leading-tight font-semibold tracking-[-0.02em]">Scenki</h1>
+        <p className="mt-1 text-[17px] text-ink-soft">
+          Krótkie dialogi. {STEP_SECONDS} sekund na odpowiedź, po każdej krótkie wyjaśnienie.
         </p>
       </div>
       {scenes.length === 0 ? (
         <Panel>
-          <p className="text-zinc-400">Ten zakres nie ma jeszcze scenek. Wybierz inny rozdział albo zaimportuj zestaw ze scenkami.</p>
+          <p className="text-ink-soft">Ten zakres nie ma scenek. Wybierz inny rozdział albo zaimportuj zestaw ze scenkami.</p>
         </Panel>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="stagger divide-y divide-line overflow-hidden rounded-3xl bg-paper shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
           {scenes.map(({ deck, scene }, i) => (
             <li key={`${deck.id}-${scene.id}`}>
               <button
                 onClick={() => setSelected({ scene, run: 0 })}
-                className="flex w-full items-start gap-4 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-left transition-colors hover:border-zinc-600 hover:bg-zinc-800/60"
+                className="flex min-h-16 w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-mist/60 active:bg-mist"
               >
-                <span className="font-mono text-sm text-zinc-500">{i < 9 ? i + 1 : '·'}</span>
-                <span className="flex-1">
-                  <span className="block font-medium">{scene.title}</span>
-                  <span className="block text-sm text-zinc-400">{scene.settingDescription}</span>
-                  <span className="mt-1 block text-xs text-zinc-500">
-                    {deck.order}. {deck.title} · {plural(scene.steps.length, 'krok', 'kroki', 'kroków')}
+                <span className="tnum w-5 text-center text-[15px] font-semibold text-ink-soft">{i < 9 ? i + 1 : ''}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[17px] font-medium">{scene.title}</span>
+                  <span className="block text-[15px] text-ink-soft">{scene.settingDescription}</span>
+                  <span className="mt-0.5 block text-sm text-ink-soft">
+                    Rozdział {deck.order} · {plural(scene.steps.length, 'krok', 'kroki', 'kroków')}
                   </span>
                 </span>
+                <Chevron />
               </button>
             </li>
           ))}
@@ -162,91 +161,89 @@ function ScenePlayer({
   const last = results[results.length - 1]
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-5 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <button onClick={onBack} className="text-sm text-zinc-400 hover:text-zinc-200">
-          ← Scenki <Kbd>Esc</Kbd>
-        </button>
-        <span className="text-xs text-zinc-500">
-          {scene.title}
-          {phase !== 'intro' && phase !== 'summary' && ` · krok ${stepIdx + 1}/${scene.steps.length}`}
-        </span>
+    <div className="mx-auto flex max-w-xl flex-col gap-5">
+      <div className="flex items-center justify-between gap-4">
+        <BackLink onClick={onBack} label="Scenki" />
+        {phase !== 'intro' && phase !== 'summary' && (
+          <span className="tnum text-sm text-ink-soft">
+            Krok {stepIdx + 1} z {scene.steps.length}
+          </span>
+        )}
       </div>
 
       {phase === 'intro' && (
-        <Panel className="text-center">
-          <h2 className="mb-2 text-2xl font-semibold">{scene.title}</h2>
-          <p className="mb-6 text-zinc-300">{scene.settingDescription}</p>
-          <Button variant="primary" onClick={start}>
-            Start <span className="ml-1 opacity-70">↵</span>
+        <Panel className="animate-enter px-8 py-12 text-center">
+          <Eyebrow>Scenka</Eyebrow>
+          <h1 className="mt-2 text-[34px] leading-tight font-semibold tracking-[-0.02em] text-balance">{scene.title}</h1>
+          <p className="mx-auto mt-3 max-w-md text-[17px] text-ink-soft">{scene.settingDescription}</p>
+          <Button variant="primary" className="mt-8 min-h-12 px-9 text-base" onClick={start}>
+            Start
           </Button>
+          <p className="mt-3 text-sm text-ink-soft pointer-coarse:hidden">
+            <Kbd>Enter</Kbd>
+          </p>
         </Panel>
       )}
 
       {(phase === 'question' || phase === 'feedback') && (
         <>
           <TimerBar remainingMs={timer.remaining} totalMs={STEP_SECONDS * 1000} />
-          <Panel className={phase === 'feedback' && last && !last.correct ? 'animate-shake' : ''}>
-            <div key={stepIdx} className="animate-fade-in">
-              <div className="mb-1 text-2xl font-semibold leading-snug">„{step.promptGerman}”</div>
-              {hintOpen ? (
-                <div className="mb-5 text-zinc-400">{step.promptPolishHint}</div>
-              ) : (
-                <button onClick={() => setHintOpen(true)} className="mb-5 text-sm text-zinc-500 hover:text-zinc-300">
-                  Pokaż tłumaczenie <Kbd>H</Kbd>
-                </button>
-              )}
-              <div className="grid gap-3">
-                {options.map((o, i) => (
-                  <OptionButton
-                    key={o}
-                    index={i}
-                    label={o}
-                    state={
-                      phase === 'question'
-                        ? 'idle'
-                        : o === step.correctOption
-                          ? 'correct'
-                          : o === last?.given
-                            ? 'wrong'
-                            : 'dim'
-                    }
-                    onClick={() => submit(o)}
-                  />
-                ))}
-              </div>
+          <Panel key={stepIdx} className={`animate-enter ${phase === 'feedback' && last && !last.correct ? '!animate-nudge' : ''}`}>
+            <div className="text-[26px] leading-snug font-semibold tracking-[-0.01em]">„{step.promptGerman}”</div>
+            {hintOpen ? (
+              <div className="mt-1 mb-6 text-[17px] text-ink-soft">{step.promptPolishHint}</div>
+            ) : (
+              <Button variant="quiet" className="mb-4 -ml-3 px-3" onClick={() => setHintOpen(true)}>
+                Pokaż tłumaczenie <span className="pointer-coarse:hidden"><Kbd>H</Kbd></span>
+              </Button>
+            )}
+            <div className="grid gap-2.5">
+              {options.map((o, i) => (
+                <OptionButton
+                  key={o}
+                  index={i}
+                  label={o}
+                  state={
+                    phase === 'question'
+                      ? 'idle'
+                      : o === step.correctOption
+                        ? 'correct'
+                        : o === last?.given
+                          ? 'wrong'
+                          : 'dim'
+                  }
+                  onClick={() => submit(o)}
+                />
+              ))}
             </div>
 
             {phase === 'feedback' && last && (
-              <div
-                className={`mt-5 rounded-xl border px-4 py-3 animate-fade-in ${
-                  last.correct ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-500/10'
-                }`}
-              >
-                <div className={`mb-1 font-semibold ${last.correct ? 'text-emerald-300' : 'text-rose-300'}`}>
-                  {last.correct ? 'Dobrze!' : last.given === null ? 'Czas minął.' : 'Niestety nie.'}
-                  {!last.correct && <span className="font-normal text-zinc-200"> Poprawnie: „{step.correctOption}”</span>}
+              <div className="mt-5 animate-enter border-t border-line pt-4">
+                <div className={`flex items-center gap-1.5 text-[17px] font-semibold ${last.correct ? 'text-accent' : ''}`}>
+                  {last.correct ? <CheckIcon /> : <CrossIcon />}
+                  {last.correct ? 'Dobrze' : last.given === null ? 'Czas minął' : 'Nie tym razem'}
                 </div>
-                <p className="text-sm text-zinc-300">{step.explanation}</p>
-                <div className="mt-3 flex justify-end">
+                <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">{step.explanation}</p>
+                <div className="mt-4 flex items-center justify-end gap-3">
+                  <span className="text-sm text-ink-soft pointer-coarse:hidden">
+                    <Kbd>Enter</Kbd>
+                  </span>
                   <Button variant="primary" onClick={next}>
-                    {stepIdx + 1 >= scene.steps.length ? 'Podsumowanie' : 'Dalej'} <span className="ml-1 opacity-70">↵</span>
+                    {stepIdx + 1 >= scene.steps.length ? 'Podsumowanie' : 'Dalej'}
                   </Button>
                 </div>
               </div>
             )}
           </Panel>
           {phase === 'question' && (
-            <p className="text-center text-xs text-zinc-500">
+            <p className="text-center text-sm text-ink-soft pointer-coarse:hidden">
               <Kbd>1</Kbd>–<Kbd>{options.length}</Kbd> wybór · <Kbd>H</Kbd> tłumaczenie
             </p>
           )}
         </>
       )}
 
-      {phase === 'summary' && (
-        <SceneSummary results={results} onReplay={onReplay} onNext={onNext} onBack={onBack} />
-      )}
+      {phase === 'summary' && <SceneSummary results={results} onReplay={onReplay} onNext={onNext} onBack={onBack} />}
     </div>
   )
 }
@@ -265,41 +262,51 @@ function SceneSummary({
   const mistakes = results.filter((r) => !r.correct)
   const good = results.length - mistakes.length
   return (
-    <div className="flex flex-col gap-5">
-      <div className="text-center">
-        <div className="text-sm uppercase tracking-wide text-zinc-500">Podsumowanie</div>
-        <div className="my-2 font-mono text-5xl font-bold animate-pop">
+    <div className="flex animate-enter flex-col gap-8">
+      <div className="pt-6 text-center">
+        <Eyebrow>Podsumowanie</Eyebrow>
+        <div className="tnum mt-2 animate-pop text-7xl font-semibold tracking-[-0.03em]">
           {good}/{results.length}
         </div>
-        <div className="text-zinc-400">{mistakes.length === 0 ? 'Bez błędów. Świetnie!' : `Błędy: ${mistakes.length}`}</div>
+        <div className={`mt-2 font-semibold ${mistakes.length === 0 ? 'text-accent' : 'text-ink-soft'}`}>
+          {mistakes.length === 0 ? 'Bez błędów' : `Błędy: ${mistakes.length}`}
+        </div>
+      </div>
+      <div className="flex flex-wrap justify-center gap-3">
+        {onNext && (
+          <Button variant="primary" className="min-h-12 px-8" onClick={onNext}>
+            Następna scenka
+          </Button>
+        )}
+        <Button variant={onNext ? 'secondary' : 'primary'} className="min-h-12" onClick={onReplay}>
+          Powtórz
+        </Button>
+        <Button className="min-h-12" onClick={onBack}>
+          Lista scenek
+        </Button>
       </div>
       {mistakes.length > 0 && (
-        <Panel>
-          <h3 className="mb-3 font-semibold">Twoje błędy</h3>
-          <ul className="space-y-4">
+        <section>
+          <Eyebrow className="mb-2 px-5">Twoje błędy</Eyebrow>
+          <ul className="stagger divide-y divide-line overflow-hidden rounded-3xl bg-paper">
             {mistakes.map((m, i) => (
-              <li key={i} className="text-sm">
-                <div className="font-medium">„{m.step.promptGerman}”</div>
-                <div className="text-zinc-500">{m.step.promptPolishHint}</div>
-                <div className="mt-1 text-rose-300">Twoja odpowiedź: {m.given === null ? 'brak (czas minął)' : `„${m.given}”`}</div>
-                <div className="text-emerald-300">Poprawnie: „{m.step.correctOption}”</div>
-                <div className="mt-1 text-zinc-300">{m.step.explanation}</div>
+              <li key={i} className="px-5 py-4 text-[15px]">
+                <div className="text-[17px] font-semibold">„{m.step.promptGerman}”</div>
+                <div className="text-ink-soft">{m.step.promptPolishHint}</div>
+                <div className="mt-2 flex items-start gap-1.5">
+                  <CrossIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span className="line-through decoration-1">{m.given === null ? 'brak odpowiedzi' : m.given}</span>
+                </div>
+                <div className="flex items-start gap-1.5 font-medium text-accent">
+                  <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                  {m.step.correctOption}
+                </div>
+                <p className="mt-2 leading-relaxed text-ink-soft">{m.step.explanation}</p>
               </li>
             ))}
           </ul>
-        </Panel>
+        </section>
       )}
-      <div className="flex flex-wrap justify-center gap-3">
-        {onNext && (
-          <Button variant="primary" onClick={onNext}>
-            Następna scenka <span className="ml-1 opacity-70">↵</span>
-          </Button>
-        )}
-        <Button variant={onNext ? 'ghost' : 'primary'} onClick={onReplay}>
-          Powtórz scenkę {!onNext && <span className="ml-1 opacity-70">↵</span>}
-        </Button>
-        <Button onClick={onBack}>Lista scenek</Button>
-      </div>
     </div>
   )
 }

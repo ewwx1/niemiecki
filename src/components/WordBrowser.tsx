@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { normalizeGerman } from '../lib/answer'
 import type { ChapterDeck, PoolWord } from '../types'
-import { GermanWord, Kbd } from './ui'
+import { plural } from '../lib/plural'
+import { BackLink, GermanWord } from './ui'
 
 /** Tryb nauki: przegląd słów z rodzajnikiem, liczbą mnogą, tłumaczeniem i przykładem. */
 export function WordBrowser({
@@ -33,47 +34,44 @@ export function WordBrowser({
   }, [words, query])
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <button onClick={onExit} className="text-sm text-zinc-400 hover:text-zinc-200">
-          ← Menu <Kbd>Esc</Kbd>
-        </button>
-        <span className="text-xs text-zinc-500">{scopeLabel}</span>
+    <div className="mx-auto flex max-w-xl animate-enter flex-col gap-6">
+      <div className="flex items-center justify-between gap-4">
+        <BackLink onClick={onExit} label="Menu" />
+        <span className="truncate text-sm text-ink-soft">{scopeLabel}</span>
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-col gap-4 px-1">
         <div>
-          <h2 className="text-2xl font-semibold">Przeglądaj słowa</h2>
-          <p className="text-sm text-zinc-400">
-            Przeczytaj na głos każde słowo z rodzajnikiem, zanim zagrasz.{' '}
-            <span className="text-sky-300">der</span> = męski, <span className="text-rose-300">die</span> = żeński,{' '}
-            <span className="text-emerald-300">das</span> = nijaki.
+          <h1 className="text-[34px] leading-tight font-semibold tracking-[-0.02em]">Słowa</h1>
+          <p className="mt-1 text-[17px] text-ink-soft">
+            Przeczytaj na głos każde słowo razem z rodzajnikiem: der (męski), die (żeński), das (nijaki).
           </p>
         </div>
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Szukaj…"
-          className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-amber-400"
+          placeholder="Szukaj po niemiecku lub po polsku"
+          aria-label="Szukaj słowa"
+          className="h-11 w-full rounded-2xl border border-line bg-paper px-4 text-[15px] outline-none placeholder:text-ink-faint focus:border-ink/40"
         />
       </div>
       {filtered.length === 0 ? (
-        <p className="text-zinc-500">Brak słów w tym zakresie.</p>
+        <p className="px-1 text-ink-soft">Brak słów w tym zakresie.</p>
       ) : (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="stagger divide-y divide-line overflow-hidden rounded-3xl bg-paper shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
           {filtered.map((w) => (
-            <li key={w.key} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-              <div className="flex items-start justify-between gap-2">
-                <GermanWord german={w.german} article={w.article} className="text-lg font-semibold" />
+            <li key={w.key} className="px-5 py-4">
+              <div className="flex items-baseline justify-between gap-3">
+                <GermanWord german={w.german} article={w.article} className="text-[19px] font-semibold" />
                 {w.errorCount > 0 && (
-                  <span className="rounded-md bg-rose-500/15 px-1.5 py-0.5 text-xs text-rose-300" title="Liczba błędów">
-                    ✗ {w.errorCount}
+                  <span className="tnum shrink-0 text-sm font-semibold text-accent" title="Liczba błędów">
+                    {plural(w.errorCount, 'błąd', 'błędy', 'błędów')}
                   </span>
                 )}
               </div>
-              <div className="text-zinc-300">{w.polish}</div>
-              {w.plural && <div className="text-sm text-zinc-500">l.mn.: {w.plural}</div>}
-              {w.exampleSentence && <div className="mt-1 text-sm italic text-zinc-400">„{w.exampleSentence}”</div>}
-              <div className="mt-2 text-xs text-zinc-600">
+              <div className="text-[17px]">{w.polish}</div>
+              {w.plural && <div className="text-[15px] text-ink-soft">l.mn.: {w.plural}</div>}
+              {w.exampleSentence && <div className="mt-1 text-[15px] text-ink-soft">„{w.exampleSentence}”</div>}
+              <div className="mt-1 text-sm text-ink-soft">
                 {w.category} · {deckTitle.get(w.deckId)}
               </div>
             </li>

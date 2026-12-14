@@ -13,7 +13,7 @@ import {
   type QuestionType,
 } from '../lib/survival'
 import type { HighScore, PoolWord } from '../types'
-import { ARTICLE_STYLE, Button, GermanWord, Kbd, Lives, Panel, TimerBar } from './ui'
+import { ARTICLE_GENDER, BackLink, Button, CheckIcon, CrossIcon, Eyebrow, GermanWord, Kbd, Lives, Panel, TimerBar } from './ui'
 
 interface Props {
   pool: PoolWord[]
@@ -42,9 +42,9 @@ interface Mistake {
 }
 
 const TYPE_LABEL: Record<QuestionType, string> = {
-  article: 'Rodzajnik',
-  'de-pl': 'Niemiecki → polski',
-  'pl-de': 'Polski → niemiecki (wpisz)',
+  article: 'Który rodzajnik?',
+  'de-pl': 'Co to znaczy?',
+  'pl-de': 'Wpisz po niemiecku',
 }
 
 const CORRECT_DELAY = 700
@@ -84,6 +84,7 @@ function SurvivalRound({
   }, [allWords])
 
   const [question, setQuestion] = useState<Question>(() => draw())
+  const [questionNo, setQuestionNo] = useState(0)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [typed, setTyped] = useState('')
   const [score, setScore] = useState(0)
@@ -159,6 +160,7 @@ function SurvivalRound({
     setFeedback(null)
     setTyped('')
     setQuestion(draw())
+    setQuestionNo((n) => n + 1)
   }, [feedback, over, lives, finish, draw])
 
   // Automatyczne przejście dalej po informacji zwrotnej.
@@ -220,53 +222,47 @@ function SurvivalRound({
 
   const w = question.word
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-5 animate-fade-in">
+    <div className="mx-auto flex max-w-xl flex-col gap-5">
       <div className="flex items-center justify-between gap-4">
-        <button onClick={onExit} className="text-sm text-zinc-400 hover:text-zinc-200">
-          ← Menu <Kbd>Esc</Kbd>
-        </button>
-        <span className="truncate text-xs text-zinc-500">{scopeLabel}</span>
+        <BackLink onClick={onExit} label="Menu" />
+        <span className="truncate text-sm text-ink-soft">{scopeLabel}</span>
       </div>
 
       <TimerBar remainingMs={timer.remaining} totalMs={GAME_SECONDS * 1000} />
 
       <div className="flex items-center justify-between">
         <Lives lives={lives} max={START_LIVES} />
-        <div className="flex items-center gap-4">
-          <div className="text-right">
-            <div className="text-xs uppercase tracking-wide text-zinc-500">Seria</div>
-            <div className="font-mono text-lg tabular-nums">{streak}</div>
-          </div>
-          <div
+        <div className="flex items-center gap-3">
+          <span
             key={multiplier}
-            className={`rounded-lg px-2.5 py-1 font-mono text-lg font-bold animate-pop ${
-              multiplier > 1 ? 'bg-amber-400 text-zinc-950' : 'bg-zinc-800 text-zinc-400'
+            title={`Mnożnik rośnie o 1 co ${STREAK_STEP} dobre odpowiedzi z rzędu`}
+            className={`tnum animate-pop rounded-full px-2.5 py-0.5 text-sm font-semibold ${
+              multiplier > 1 ? 'bg-accent text-white' : 'bg-ink/5 text-ink-soft'
             }`}
-            title={`Mnożnik rośnie o 1 co ${STREAK_STEP} poprawne odpowiedzi z rzędu`}
           >
             ×{multiplier}
-          </div>
-          <div className="text-right">
-            <div className="text-xs uppercase tracking-wide text-zinc-500">Wynik</div>
-            <div className="font-mono text-2xl font-bold tabular-nums">{score}</div>
-          </div>
+          </span>
+          <span key={score} className="tnum animate-pop text-3xl font-semibold tracking-tight" aria-label={`Wynik ${score}`}>
+            {score}
+          </span>
         </div>
       </div>
 
-      <Panel className={`relative ${feedback && !feedback.correct ? 'animate-shake' : ''}`}>
-        <div className="mb-4 text-xs uppercase tracking-wide text-zinc-500">{TYPE_LABEL[question.type]}</div>
+      <Panel key={questionNo} className={`animate-enter ${feedback && !feedback.correct ? '!animate-nudge' : ''}`}>
+        <Eyebrow>{TYPE_LABEL[question.type]}</Eyebrow>
 
         {question.type === 'article' && (
           <>
-            <div className="mb-1 text-4xl font-semibold">{w.german}</div>
-            {showHints && <div className="mb-5 text-zinc-400">{w.polish}</div>}
+            <div className="mt-3 text-[40px] leading-tight font-semibold tracking-[-0.02em]">{w.german}</div>
+            <div className="mb-6 min-h-6 text-[17px] text-ink-soft">{showHints ? w.polish : ''}</div>
             <div className="grid grid-cols-3 gap-3">
               {question.options.map((a, i) => (
                 <OptionButton
                   key={a}
                   index={i}
                   label={a}
-                  className={`font-mono text-xl ${ARTICLE_STYLE[a].button}`}
+                  sub={ARTICLE_GENDER[a]}
+                  center
                   state={optionState(feedback, a, question.correct)}
                   onClick={() => answer(a)}
                 />
@@ -277,18 +273,11 @@ function SurvivalRound({
 
         {question.type === 'de-pl' && (
           <>
-            <GermanWord german={w.german} article={w.article} className="mb-1 text-4xl font-semibold" />
-            {showHints && w.plural && <div className="mb-1 text-sm text-zinc-500">l.mn.: {w.plural}</div>}
-            <div className="mb-5" />
-            <div className="grid gap-3 sm:grid-cols-2">
+            <GermanWord german={w.german} article={w.article} className="mt-3 text-[40px] leading-tight font-semibold tracking-[-0.02em]" />
+            <div className="mb-6 min-h-6 text-[15px] text-ink-soft">{showHints && w.plural ? `l.mn. ${w.plural}` : ''}</div>
+            <div className="grid gap-2.5 sm:grid-cols-2">
               {question.options.map((o, i) => (
-                <OptionButton
-                  key={o}
-                  index={i}
-                  label={o}
-                  state={optionState(feedback, o, question.correct)}
-                  onClick={() => answer(o)}
-                />
+                <OptionButton key={o} index={i} label={o} state={optionState(feedback, o, question.correct)} onClick={() => answer(o)} />
               ))}
             </div>
           </>
@@ -296,14 +285,10 @@ function SurvivalRound({
 
         {question.type === 'pl-de' && (
           <form onSubmit={onSubmit}>
-            <div className="mb-1 text-3xl font-semibold">{w.polish}</div>
-            <div className="mb-4 text-sm text-zinc-400">
-              {w.article ? 'Rzeczownik: wpisz z rodzajnikiem, np. „der …”.' : `Kategoria: ${w.category}.`}
-              {showHints && (
-                <span className="ml-2 text-zinc-500">
-                  Podpowiedź: zaczyna się na „{w.german.charAt(0)}”, {w.german.length} znaków.
-                </span>
-              )}
+            <div className="mt-3 text-[34px] leading-tight font-semibold tracking-[-0.02em]">{w.polish}</div>
+            <div className="mb-6 text-[15px] text-ink-soft">
+              {w.article ? 'Rzeczownik: wpisz z rodzajnikiem.' : `Kategoria: ${w.category}.`}
+              {showHints && ` Zaczyna się na „${w.german.charAt(0)}”, ${w.german.length} znaków.`}
             </div>
             <div className="flex gap-2">
               <input
@@ -314,18 +299,19 @@ function SurvivalRound({
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                placeholder="Wpisz po niemiecku…"
-                className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-lg outline-none transition-colors focus:border-amber-400 disabled:opacity-60"
+                aria-label="Odpowiedź po niemiecku"
+                placeholder={w.article ? 'np. der …' : 'Po niemiecku…'}
+                className="h-14 min-w-0 flex-1 rounded-2xl border border-line bg-mist/60 px-4 text-[19px] outline-none transition-colors placeholder:text-ink-faint focus:border-ink/40 focus:bg-paper disabled:opacity-60"
               />
-              <Button type="submit" variant="primary" className="shrink-0" disabled={!!feedback || !typed.trim()}>
-                OK <span className="ml-1 opacity-70">↵</span>
+              <Button type="submit" variant="primary" className="h-14 shrink-0 rounded-2xl px-6" disabled={!!feedback || !typed.trim()}>
+                Sprawdź
               </Button>
             </div>
-            <div className="mt-2 flex items-center justify-between text-xs text-zinc-500">
-              <span>Wielkość liter i interpunkcja nie mają znaczenia.</span>
-              <button type="button" disabled={!!feedback} onClick={() => answer('')} className="shrink-0 hover:text-zinc-300">
+            <div className="mt-1 flex items-center justify-between gap-3">
+              <span className="text-sm text-ink-soft">Wielkość liter nie ma znaczenia.</span>
+              <Button variant="quiet" className="shrink-0 px-3" disabled={!!feedback} onClick={() => answer('')}>
                 Nie wiem
-              </button>
+              </Button>
             </div>
           </form>
         )}
@@ -333,11 +319,21 @@ function SurvivalRound({
         {feedback && <FeedbackLine feedback={feedback} question={question} />}
       </Panel>
 
-      {!feedback && question.type !== 'pl-de' && (
-        <p className="text-center text-xs text-zinc-500">
-          Klawisze <Kbd>1</Kbd>–<Kbd>{question.options.length}</Kbd> wybierają odpowiedź.
-        </p>
-      )}
+      <p className="text-center text-sm text-ink-soft pointer-coarse:hidden">
+        {feedback ? (
+          <>
+            <Kbd>Enter</Kbd> dalej
+          </>
+        ) : question.type === 'pl-de' ? (
+          <>
+            <Kbd>Enter</Kbd> sprawdź
+          </>
+        ) : (
+          <>
+            <Kbd>1</Kbd>–<Kbd>{question.options.length}</Kbd> wybór
+          </>
+        )}
+      </p>
     </div>
   )
 }
@@ -351,66 +347,75 @@ function optionState(feedback: Feedback | null, option: string, correct: string)
   return 'dim'
 }
 
+/** Opcja odpowiedzi. Ocena: akcent + ✓ dla poprawnej, grafit + ✗ dla błędnej, nie czerwień/zieleń. */
 export function OptionButton({
   index,
   label,
+  sub,
   state,
   onClick,
-  className = '',
+  center = false,
 }: {
   index: number
   label: string
+  sub?: string
   state: OptState
   onClick: () => void
-  className?: string
+  center?: boolean
 }) {
-  const stateCls =
-    state === 'correct'
-      ? '!border-emerald-400 !bg-emerald-500/20 !text-emerald-100'
-      : state === 'wrong'
-        ? '!border-rose-500 !bg-rose-500/20 !text-rose-100'
-        : state === 'dim'
-          ? 'opacity-40'
-          : ''
+  const stateCls = {
+    idle: 'border-line bg-paper hover:border-ink/30',
+    correct: 'border-accent bg-accent text-white',
+    wrong: 'border-ink bg-paper text-ink',
+    dim: 'border-line bg-paper opacity-40',
+  }[state]
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={state !== 'idle'}
-      className={`flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-left transition-all duration-150 hover:border-zinc-500 hover:bg-zinc-800 active:scale-[0.98] disabled:cursor-default ${className} ${stateCls}`}
+      className={`relative flex min-h-14 items-center gap-3 rounded-2xl border px-4 py-3 text-left text-[17px] transition-[transform,background-color,border-color,opacity] duration-200 active:scale-[0.98] disabled:cursor-default ${
+        center ? 'flex-col justify-center gap-0 text-center' : ''
+      } ${stateCls}`}
     >
-      <span className="font-mono text-xs text-zinc-500">{index + 1}</span>
-      <span className="flex-1">{label}</span>
+      {!center && (
+        <span className={`tnum w-4 text-sm ${state === 'correct' ? 'text-white/80' : 'text-ink-soft'}`}>{index + 1}</span>
+      )}
+      <span className={`${center ? 'text-[22px] font-semibold' : 'flex-1'} ${state === 'wrong' ? 'line-through decoration-2' : ''}`}>
+        {label}
+      </span>
+      {sub && <span className={`text-[13px] ${state === 'correct' ? 'text-white/80' : 'text-ink-soft'}`}>{sub}</span>}
+      {state === 'correct' && <CheckIcon className={`h-5 w-5 animate-pop ${center ? 'absolute top-2 right-2' : ''}`} />}
+      {state === 'wrong' && <CrossIcon className={`h-5 w-5 animate-pop ${center ? 'absolute top-2 right-2' : ''}`} />}
     </button>
   )
 }
 
 function FeedbackLine({ feedback, question }: { feedback: Feedback; question: Question }) {
   const w = question.word
+  if (feedback.correct) {
+    return (
+      <div className="mt-5 flex animate-enter flex-wrap items-center gap-x-3 gap-y-1 text-[17px]">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-accent">
+          <CheckIcon /> Dobrze
+        </span>
+        <span className="tnum font-semibold text-accent">+{feedback.points}</span>
+        {feedback.bonus && <span className="font-medium">Seria · +2 s</span>}
+        {feedback.note && <span className="w-full text-[15px] text-ink-soft">{feedback.note}</span>}
+      </div>
+    )
+  }
   return (
-    <div
-      className={`mt-5 rounded-xl border px-4 py-3 animate-fade-in ${
-        feedback.correct ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-500/10'
-      }`}
-    >
-      {feedback.correct ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-semibold text-emerald-300">Dobrze! +{feedback.points}</span>
-          {feedback.bonus && <span className="text-amber-300">Seria! +2 s</span>}
-          {feedback.note && <span className="text-sm text-amber-200">{feedback.note}</span>}
+    <div className="mt-5 animate-enter border-t border-line pt-4">
+      <div className="flex items-start gap-2 text-[17px]">
+        <CrossIcon className="mt-0.5 h-5 w-5 shrink-0" />
+        <div>
+          <span className="text-ink-soft">{feedback.given ? 'Poprawnie: ' : 'Odpowiedź: '}</span>
+          <GermanWord german={w.german} article={w.article} className="font-semibold" />
+          <span className="text-ink-soft"> · {w.polish}</span>
+          {w.exampleSentence && <div className="mt-1 text-[15px] text-ink-soft">„{w.exampleSentence}”</div>}
         </div>
-      ) : (
-        <div className="space-y-1">
-          <div className="font-semibold text-rose-300">
-            {feedback.given ? 'Źle.' : 'Bez odpowiedzi.'} Poprawnie:{' '}
-            <GermanWord german={w.german} article={w.article} className="text-zinc-100" /> — {w.polish}
-          </div>
-          {w.exampleSentence && <div className="text-sm italic text-zinc-400">„{w.exampleSentence}”</div>}
-          <div className="text-xs text-zinc-500">
-            <Kbd>Enter</Kbd> dalej
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   )
 }
@@ -438,69 +443,65 @@ function GameOver({
 }) {
   const uniqueMistakes = [...new Map(mistakes.map((m) => [m.word.key, m])).values()]
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-5 animate-fade-in">
-      <div className="text-center">
-        <div className="text-sm uppercase tracking-wide text-zinc-500">
-          {reason === 'time' ? 'Koniec czasu' : 'Koniec żyć'}
+    <div className="mx-auto flex max-w-xl animate-enter flex-col gap-8">
+      <div className="pt-6 text-center">
+        <Eyebrow>{reason === 'time' ? 'Koniec czasu' : 'Koniec żyć'}</Eyebrow>
+        <div className="tnum mt-2 animate-pop text-7xl font-semibold tracking-[-0.03em]">{score}</div>
+        {rank >= 0 && <div className="mt-2 font-semibold text-accent">Nowy rekord · miejsce {rank + 1}</div>}
+        <div className="mx-auto mt-6 grid max-w-sm grid-cols-3 divide-x divide-line">
+          {[
+            ['Dobre', correct],
+            ['Seria', bestStreak],
+            ['Błędy', mistakes.length],
+          ].map(([k, v]) => (
+            <div key={k}>
+              <div className="tnum text-2xl font-semibold">{v}</div>
+              <div className="text-sm text-ink-soft">{k}</div>
+            </div>
+          ))}
         </div>
-        <div className="my-2 font-mono text-6xl font-bold tabular-nums animate-pop">{score}</div>
-        {rank >= 0 && <div className="font-semibold text-amber-300">Nowy wynik w top 5: miejsce {rank + 1}!</div>}
-        <div className="mt-2 text-sm text-zinc-400">
-          Poprawne: {correct} · Najdłuższa seria: {bestStreak} · Błędy: {mistakes.length}
-        </div>
+      </div>
+
+      <div className="flex justify-center gap-3">
+        <Button variant="primary" className="min-h-12 px-8" onClick={onRestart}>
+          Zagraj jeszcze raz
+        </Button>
+        <Button className="min-h-12" onClick={onExit}>
+          Menu
+        </Button>
       </div>
 
       {uniqueMistakes.length > 0 && (
-        <Panel>
-          <h3 className="mb-3 font-semibold">Do powtórki</h3>
-          <ul className="space-y-2">
+        <section>
+          <Eyebrow className="mb-2 px-5">Do powtórki</Eyebrow>
+          <ul className="stagger divide-y divide-line overflow-hidden rounded-3xl bg-paper">
             {uniqueMistakes.map((m) => (
-              <li key={m.word.key} className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                <GermanWord german={m.word.german} article={m.word.article} className="font-medium" />
-                <span className="text-zinc-400">{m.word.polish}</span>
-                <span className="w-full text-xs text-zinc-500">
-                  {TYPE_LABEL[m.type]} · twoja odpowiedź: {m.given ? `„${m.given}”` : 'brak'}
-                </span>
+              <li key={m.word.key} className="px-5 py-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  <GermanWord german={m.word.german} article={m.word.article} className="text-[17px] font-semibold" />
+                  <span className="text-right text-ink-soft">{m.word.polish}</span>
+                </div>
+                <div className="text-sm text-ink-soft">Twoja odpowiedź: {m.given ? `„${m.given}”` : 'brak'}</div>
               </li>
             ))}
           </ul>
-        </Panel>
+        </section>
       )}
 
-      <HighScoreTable scores={highScores} highlight={rank} />
-
-      <div className="flex justify-center gap-3">
-        <Button variant="primary" onClick={onRestart}>
-          Zagraj ponownie <span className="ml-1 opacity-70">↵</span>
-        </Button>
-        <Button onClick={onExit}>Menu</Button>
-      </div>
+      {highScores.length > 0 && (
+        <section>
+          <Eyebrow className="mb-2 px-5">Najlepsze wyniki</Eyebrow>
+          <ol className="divide-y divide-line overflow-hidden rounded-3xl bg-paper">
+            {highScores.map((s, i) => (
+              <li key={`${s.date}-${i}`} className="flex min-h-12 items-center gap-4 px-5 py-2.5 text-[15px]">
+                <span className="tnum w-5 text-center text-ink-soft">{i + 1}</span>
+                <span className={`tnum w-14 font-semibold ${i === rank ? 'text-accent' : ''}`}>{s.score}</span>
+                <span className="min-w-0 flex-1 truncate text-ink-soft">{s.scope}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
-  )
-}
-
-export function HighScoreTable({ scores, highlight = -1 }: { scores: HighScore[]; highlight?: number }) {
-  return (
-    <Panel>
-      <h3 className="mb-3 font-semibold">Najlepsze wyniki · Survival Arena</h3>
-      {scores.length === 0 ? (
-        <p className="text-sm text-zinc-500">Brak wyników. Zagraj pierwszą rundę.</p>
-      ) : (
-        <ol className="space-y-1.5">
-          {scores.map((s, i) => (
-            <li
-              key={`${s.date}-${i}`}
-              className={`flex items-baseline gap-3 rounded-lg px-2 py-1 text-sm ${i === highlight ? 'bg-amber-400/15 text-amber-200' : ''}`}
-            >
-              <span className="w-5 font-mono text-zinc-500">{i + 1}.</span>
-              <span className="w-14 font-mono font-bold tabular-nums">{s.score}</span>
-              <span className="flex-1 truncate text-zinc-400">{s.scope}</span>
-              <span className="text-xs text-zinc-500">seria {s.bestStreak}</span>
-              <span className="text-xs text-zinc-600">{new Date(s.date).toLocaleDateString('pl-PL')}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </Panel>
   )
 }

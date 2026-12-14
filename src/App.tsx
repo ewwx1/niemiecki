@@ -4,6 +4,7 @@ import { Home, type Mode } from './components/Home'
 import { ImportExportModal } from './components/ImportExportModal'
 import { SurvivalArena } from './components/SurvivalArena'
 import { WordBrowser } from './components/WordBrowser'
+import { Switch } from './components/ui'
 import { useAppStore } from './hooks/useAppStore'
 import { scenesForScope, scopeLabel, wordsForScope } from './lib/pool'
 import type { Scope } from './types'
@@ -25,35 +26,31 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-zinc-900">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
-          <button onClick={goHome} className="text-left">
-            <span className="block text-lg font-bold tracking-tight">
-              Niemiecki<span className="text-amber-400">.</span>
-            </span>
-            <span className="block text-xs text-zinc-500">Słówka od zera · wszystko zapisuje się lokalnie</span>
+      <header className="sticky top-0 z-30 bg-mist/80 backdrop-blur-xl backdrop-saturate-150">
+        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-4 px-5">
+          <button onClick={goHome} className="min-h-11 text-[19px] font-semibold tracking-[-0.01em]">
+            Niemiecki
           </button>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-400 select-none">
-            <input
-              type="checkbox"
-              checked={store.settings.showHints}
-              onChange={(e) => store.updateSettings({ showHints: e.target.checked })}
-              className="h-4 w-4 accent-amber-400"
-            />
-            Podpowiedzi PL
-          </label>
+          <Switch
+            label="Podpowiedzi"
+            checked={store.settings.showHints}
+            onChange={(v) => store.updateSettings({ showHints: v })}
+          />
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main className="mx-auto max-w-3xl px-5 pt-4 pb-10">
         {screen === 'home' && (
           <Home
             store={store}
             scope={effectiveScope}
             onScope={setScope}
-            wordCount={words.length}
+            words={words}
             sceneCount={scenes.length}
-            onStart={setScreen}
+            onStart={(m) => {
+              setScreen(m)
+              window.scrollTo({ top: 0 })
+            }}
             onOpenImport={() => setImportOpen(true)}
           />
         )}

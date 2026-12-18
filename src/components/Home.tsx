@@ -63,45 +63,48 @@ export function Home({ store, scope, onScope, words, sceneCount, clozeCount, wor
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
           <Button
             variant="primary"
-            className="col-span-2 min-h-12 px-9 text-base"
+            className="min-h-12 px-9 text-base"
             disabled={words.length === 0}
             onClick={() => onStart('survival')}
           >
             Graj
           </Button>
-          <Button disabled={sceneCount === 0} onClick={() => onStart('sprint')}>
-            Scenki <span className="tnum text-ink-soft">{sceneCount}</span>
-          </Button>
-          <Button disabled={words.length === 0} onClick={() => onStart('browse')}>
-            Słowa <span className="tnum text-ink-soft">{words.length}</span>
-          </Button>
+          <p className="text-sm text-ink-soft">
+            {GAME_SECONDS} sekund, {START_LIVES} życia. Trzy dobre z rzędu: +2 s i wyższy mnożnik.
+          </p>
         </div>
-        <p className="mt-4 text-sm text-ink-soft">
-          {GAME_SECONDS} sekund, {START_LIVES} życia. Trzy dobre odpowiedzi z rzędu: +2 s i wyższy mnożnik.
-        </p>
-      </section>
 
-      <Group title="Spokojne tryby">
-        <Row
-          active={false}
-          nav
-          disabled={clozeCount === 0}
-          onClick={() => onStart('cloze')}
-          title="Zdanie z luką"
-          meta={clozeCount ? `Bez limitu czasu · ${plural(clozeCount, 'zdanie', 'zdania', 'zdań')}` : 'Brak zdań w tym zakresie'}
-        />
-        <Row
-          active={false}
-          nav
-          disabled={wordleCount === 0}
-          onClick={() => onStart('wordle')}
-          title="Wordle"
-          meta={wordleCount ? `Odgadnij słowo w 6 próbach · ${nWords(wordleCount)}` : 'Brak pasujących słów w tym zakresie'}
-        />
-      </Group>
+        <Eyebrow className="mt-8 mb-2">Spokojne tryby, bez limitu czasu</Eyebrow>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <ModeTile
+            title="Zdanie z luką"
+            meta={clozeCount ? plural(clozeCount, 'zdanie', 'zdania', 'zdań') : 'brak zdań'}
+            disabled={clozeCount === 0}
+            onClick={() => onStart('cloze')}
+          />
+          <ModeTile
+            title="Wordle"
+            meta={wordleCount ? `${nWords(wordleCount)}, 6 prób` : 'brak słów'}
+            disabled={wordleCount === 0}
+            onClick={() => onStart('wordle')}
+          />
+          <ModeTile
+            title="Scenki"
+            meta={sceneCount ? nScenes(sceneCount) : 'brak scenek'}
+            disabled={sceneCount === 0}
+            onClick={() => onStart('sprint')}
+          />
+          <ModeTile
+            title="Słowa"
+            meta="przeglądaj i ucz się"
+            disabled={words.length === 0}
+            onClick={() => onStart('browse')}
+          />
+        </div>
+      </section>
 
       <Group title="Rozdziały">
         {store.decks.map((d) => {
@@ -179,6 +182,22 @@ export function Home({ store, scope, onScope, words, sceneCount, clozeCount, wor
   )
 }
 
+function ModeTile({ title, meta, disabled, onClick }: { title: string; meta: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-4 py-2.5 text-left transition-[transform,border-color,opacity] duration-150 hover:border-ink/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
+    >
+      <span>
+        <span className="block text-[16px] font-medium">{title}</span>
+        <span className="tnum block text-sm text-ink-soft">{meta}</span>
+      </span>
+      <Chevron />
+    </button>
+  )
+}
+
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
@@ -197,12 +216,8 @@ function Row({
   title,
   meta,
   trail,
-  disabled = false,
-  nav = false,
 }: {
   active: boolean
-  disabled?: boolean
-  nav?: boolean
   onClick: () => void
   lead?: ReactNode
   title: string
@@ -212,9 +227,8 @@ function Row({
   return (
     <button
       onClick={onClick}
-      disabled={disabled}
-      aria-pressed={nav ? undefined : active}
-      className="flex min-h-16 disabled:pointer-events-none disabled:opacity-40 w-full items-center gap-4 px-5 py-3 text-left transition-colors duration-150 hover:bg-mist/60 active:bg-mist"
+      aria-pressed={active}
+      className="flex min-h-16 w-full items-center gap-4 px-5 py-3 text-left transition-colors duration-150 hover:bg-mist/60 active:bg-mist"
     >
       {lead !== undefined && <span className="tnum w-5 text-center text-[15px] font-semibold text-ink-soft">{lead}</span>}
       <span className="min-w-0 flex-1">

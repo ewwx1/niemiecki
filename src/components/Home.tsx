@@ -6,7 +6,7 @@ import { GAME_SECONDS, START_LIVES } from '../lib/survival'
 import type { PoolWord, Scope } from '../types'
 import { Button, CheckIcon, Chevron, Eyebrow, Progress } from './ui'
 
-export type Mode = 'survival' | 'sprint' | 'browse'
+export type Mode = 'survival' | 'sprint' | 'browse' | 'cloze' | 'wordle'
 
 interface Props {
   store: AppStore
@@ -14,6 +14,8 @@ interface Props {
   onScope: (s: Scope) => void
   words: PoolWord[]
   sceneCount: number
+  clozeCount: number
+  wordleCount: number
   onStart: (m: Mode) => void
   onOpenImport: () => void
 }
@@ -21,7 +23,7 @@ interface Props {
 const sameScope = (a: Scope, b: Scope) =>
   a.kind === b.kind && (a.kind !== 'deck' || (b.kind === 'deck' && a.deckId === b.deckId))
 
-export function Home({ store, scope, onScope, words, sceneCount, onStart, onOpenImport }: Props) {
+export function Home({ store, scope, onScope, words, sceneCount, clozeCount, wordleCount, onStart, onOpenImport }: Props) {
   const [confirmReset, setConfirmReset] = useState(false)
   const hardCount = store.allWords.filter((w) => w.errorCount > 0).length
   const totalScenes = store.decks.reduce((s, d) => s + d.scenes.length, 0)
@@ -81,6 +83,25 @@ export function Home({ store, scope, onScope, words, sceneCount, onStart, onOpen
           {GAME_SECONDS} sekund, {START_LIVES} życia. Trzy dobre odpowiedzi z rzędu: +2 s i wyższy mnożnik.
         </p>
       </section>
+
+      <Group title="Spokojne tryby">
+        <Row
+          active={false}
+          nav
+          disabled={clozeCount === 0}
+          onClick={() => onStart('cloze')}
+          title="Zdanie z luką"
+          meta={clozeCount ? `Bez limitu czasu · ${plural(clozeCount, 'zdanie', 'zdania', 'zdań')}` : 'Brak zdań w tym zakresie'}
+        />
+        <Row
+          active={false}
+          nav
+          disabled={wordleCount === 0}
+          onClick={() => onStart('wordle')}
+          title="Wordle"
+          meta={wordleCount ? `Odgadnij słowo w 6 próbach · ${nWords(wordleCount)}` : 'Brak pasujących słów w tym zakresie'}
+        />
+      </Group>
 
       <Group title="Rozdziały">
         {store.decks.map((d) => {
@@ -176,8 +197,12 @@ function Row({
   title,
   meta,
   trail,
+  disabled = false,
+  nav = false,
 }: {
   active: boolean
+  disabled?: boolean
+  nav?: boolean
   onClick: () => void
   lead?: ReactNode
   title: string
@@ -187,8 +212,9 @@ function Row({
   return (
     <button
       onClick={onClick}
-      aria-pressed={active}
-      className="flex min-h-16 w-full items-center gap-4 px-5 py-3 text-left transition-colors duration-150 hover:bg-mist/60 active:bg-mist"
+      disabled={disabled}
+      aria-pressed={nav ? undefined : active}
+      className="flex min-h-16 disabled:pointer-events-none disabled:opacity-40 w-full items-center gap-4 px-5 py-3 text-left transition-colors duration-150 hover:bg-mist/60 active:bg-mist"
     >
       {lead !== undefined && <span className="tnum w-5 text-center text-[15px] font-semibold text-ink-soft">{lead}</span>}
       <span className="min-w-0 flex-1">

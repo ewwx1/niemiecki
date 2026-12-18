@@ -1,0 +1,60 @@
+import type { PoolWord } from '../types'
+import { stripUmlauts } from './answer'
+import { shuffle, weightedPick } from './random'
+import { wordWeight } from './survival'
+
+export const CLOZE_ROUND = 10
+
+export interface ClozeQuestion {
+  word: PoolWord
+  /** Tekst zdania przed luką i po niej. */
+  before: string
+  after: string
+  /** Słowo tak, jak stoi w zdaniu (wielkość liter z przykładu). */
+  written: string
+  options: PoolWord[]
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** Słowo bez końcowej interpunkcji i wielokropka, np. „Ich mag …” → „Ich mag”. */
+const core = (german: string) => german.replace(/[\s….?!]+$/u, '').trim()
+
+/**
+ * Szuka słowa w zdaniu przykładowym (bez rozróżniania wielkości liter, na granicy słów).
+ * Zwraca null, gdy zdania brak albo słowo jest w nim odmienione (np. lernen → lerne).
+ */
+export function splitSentence(word: Pick<PoolWord, 'german' | 'exampleSentence'>) {
+  const sentence = word.exampleSentence
+  const target = core(word.german)
+  if (!sentence || !target) return null
+  const re = new RegExp(`(?<![\\p{L}])${escapeRe(target)}(?![\\p{L}])`, 'iu')
+  const m = re.exec(sentence)
+  if (!m) return null
+  return { before: sentence.slice(0, m.index), written: m[0], after: sentence.slice(m.index + m[0].length) }
+}
+
+export const hasCloze = (w: PoolWord) => splitSentence(w) !== null
+
+/** Losuje pytanie z puli słów, które mają zdanie z luką; priorytet dla słów z błędami. */
+export function nextCloze(pool: PoolWord[], distractors: PoolWord[], used: Set<string>): ClozeQuestion | null {
+  const candidates = pool.filter((w) => !used.has(w.key) && hasCloze(w))
+  if (candidates.length === 0) return null
+  const word = weightedPick(candidates, wordWeight)
+  const parts = splitSentence(word)!
+
+  // Dystraktory: najpierw ta sama kategoria, potem reszta; każde słowo wyświetlane inaczej.
+  const others = [...pool, ...distractors].filter((w) => w.key !== word.key)
+  const seen = new Set([word.german])
+  const picks: PoolWord[] = []
+  for (const w of [...shuffle(others.filter((o) => o.category === word.category)), ...shuffle(others)]) {
+    if (picks.length === 3) break
+    if (seen.has(w.german)) continue
+    seen.add(w.german)
+    picks.push(w)
+  }
+  return { word, ...parts, options: shuffle([word, ...picks]) }
+}
+
+/** Do testów i porównań: zdanie bez znaków diakrytycznych. */
+export const plainSentence = (s: string) => stripUmlauts(s)

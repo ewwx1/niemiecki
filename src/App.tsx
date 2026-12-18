@@ -1,11 +1,15 @@
 import { useCallback, useMemo, useState } from 'react'
+import { ClozeMode } from './components/ClozeMode'
 import { ContextSprint } from './components/ContextSprint'
 import { Home, type Mode } from './components/Home'
 import { ImportExportModal } from './components/ImportExportModal'
 import { SurvivalArena } from './components/SurvivalArena'
 import { WordBrowser } from './components/WordBrowser'
+import { WordleMode } from './components/WordleMode'
 import { Switch } from './components/ui'
 import { useAppStore } from './hooks/useAppStore'
+import { hasCloze } from './lib/cloze'
+import { hasWordle } from './lib/wordle'
 import { scenesForScope, scopeLabel, wordsForScope } from './lib/pool'
 import type { Scope } from './types'
 
@@ -21,6 +25,8 @@ export default function App() {
 
   const words = useMemo(() => wordsForScope(effectiveScope, store.allWords), [effectiveScope, store.allWords])
   const scenes = useMemo(() => scenesForScope(effectiveScope, store.decks), [effectiveScope, store.decks])
+  const clozeCount = useMemo(() => words.filter(hasCloze).length, [words])
+  const wordleCount = useMemo(() => words.filter(hasWordle).length, [words])
   const label = scopeLabel(effectiveScope, store.decks)
   const goHome = useCallback(() => setScreen('home'), [])
 
@@ -46,6 +52,8 @@ export default function App() {
             scope={effectiveScope}
             onScope={setScope}
             words={words}
+            clozeCount={clozeCount}
+            wordleCount={wordleCount}
             sceneCount={scenes.length}
             onStart={(m) => {
               setScreen(m)
@@ -68,6 +76,25 @@ export default function App() {
         )}
         {screen === 'sprint' && (
           <ContextSprint scenes={scenes} scopeLabel={label} showHints={store.settings.showHints} onExit={goHome} />
+        )}
+        {screen === 'cloze' && (
+          <ClozeMode
+            pool={words}
+            allWords={store.allWords}
+            scopeLabel={label}
+            showHints={store.settings.showHints}
+            onAnswer={store.recordAnswer}
+            onExit={goHome}
+          />
+        )}
+        {screen === 'wordle' && (
+          <WordleMode
+            pool={words}
+            scopeLabel={label}
+            showHints={store.settings.showHints}
+            onAnswer={store.recordAnswer}
+            onExit={goHome}
+          />
         )}
         {screen === 'browse' && <WordBrowser words={words} decks={store.decks} scopeLabel={label} onExit={goHome} />}
       </main>

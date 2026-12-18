@@ -23,6 +23,8 @@ npm run build      # typecheck + build produkcyjny do dist/
 |---|---|
 | **Survival Arena** | 60 s, 3 życia. Przeplatane pytania: rodzajnik (tylko rzeczowniki), DE → PL (4 opcje), PL → DE (wpisywanie). Co 3 poprawne z rzędu mnożnik +1 i +2 s. Błąd: −1 życie, seria od zera, `errorCount` +1. Słowa z większym `errorCount` losują się częściej. Top 5 wyników w `localStorage`. |
 | **Context Sprint** | Krótkie scenki dialogowe, 15 s na krok, wyjaśnienie reguły po polsku po każdej odpowiedzi, podsumowanie błędów na końcu. |
+| **Zdanie z luką** | Spokojny tryb bez limitu czasu: zdanie przykładowe ze słowa w bazie z luką, 4 opcje, runda do 10 zdań. Słowa, których nie ma w zdaniu w tej formie (np. odmienione czasowniki), są pomijane. Błędy zwiększają `errorCount`. |
+| **Wordle** | Spokojny tryb bez limitu czasu: odgadnij niemieckie słowo (3–9 liter, a–z) w 6 próbach; polskie tłumaczenie jest podpowiedzią. Wynik rundy zapisuje się jak odpowiedź w innych trybach. |
 | **Przeglądaj słowa** | Lista słów z kolorowym rodzajnikiem, liczbą mnogą, tłumaczeniem i przykładem. |
 | **Importuj zestaw (JSON)** | Modal z walidacją struktury `ChapterDeck` (pojedynczy obiekt lub tablica) i eksportem z bieżącymi statystykami. |
 

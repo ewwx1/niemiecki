@@ -6,7 +6,7 @@ import { GAME_SECONDS, START_LIVES } from '../lib/survival'
 import type { PoolWord, Scope } from '../types'
 import { Button, CheckIcon, Chevron, Eyebrow, Progress } from './ui'
 
-export type Mode = 'survival' | 'sprint' | 'browse'
+export type Mode = 'survival' | 'sprint' | 'browse' | 'cloze' | 'wordle'
 
 interface Props {
   store: AppStore
@@ -14,6 +14,8 @@ interface Props {
   onScope: (s: Scope) => void
   words: PoolWord[]
   sceneCount: number
+  clozeCount: number
+  wordleCount: number
   onStart: (m: Mode) => void
   onOpenImport: () => void
 }
@@ -21,7 +23,7 @@ interface Props {
 const sameScope = (a: Scope, b: Scope) =>
   a.kind === b.kind && (a.kind !== 'deck' || (b.kind === 'deck' && a.deckId === b.deckId))
 
-export function Home({ store, scope, onScope, words, sceneCount, onStart, onOpenImport }: Props) {
+export function Home({ store, scope, onScope, words, sceneCount, clozeCount, wordleCount, onStart, onOpenImport }: Props) {
   const [confirmReset, setConfirmReset] = useState(false)
   const hardCount = store.allWords.filter((w) => w.errorCount > 0).length
   const totalScenes = store.decks.reduce((s, d) => s + d.scenes.length, 0)
@@ -61,25 +63,47 @@ export function Home({ store, scope, onScope, words, sceneCount, onStart, onOpen
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
           <Button
             variant="primary"
-            className="col-span-2 min-h-12 px-9 text-base"
+            className="min-h-12 px-9 text-base"
             disabled={words.length === 0}
             onClick={() => onStart('survival')}
           >
             Graj
           </Button>
-          <Button disabled={sceneCount === 0} onClick={() => onStart('sprint')}>
-            Scenki <span className="tnum text-ink-soft">{sceneCount}</span>
-          </Button>
-          <Button disabled={words.length === 0} onClick={() => onStart('browse')}>
-            Słowa <span className="tnum text-ink-soft">{words.length}</span>
-          </Button>
+          <p className="text-sm text-ink-soft">
+            {GAME_SECONDS} sekund, {START_LIVES} życia. Trzy dobre z rzędu: +2 s i wyższy mnożnik.
+          </p>
         </div>
-        <p className="mt-4 text-sm text-ink-soft">
-          {GAME_SECONDS} sekund, {START_LIVES} życia. Trzy dobre odpowiedzi z rzędu: +2 s i wyższy mnożnik.
-        </p>
+
+        <Eyebrow className="mt-8 mb-2">Spokojne tryby, bez limitu czasu</Eyebrow>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <ModeTile
+            title="Zdanie z luką"
+            meta={clozeCount ? plural(clozeCount, 'zdanie', 'zdania', 'zdań') : 'brak zdań'}
+            disabled={clozeCount === 0}
+            onClick={() => onStart('cloze')}
+          />
+          <ModeTile
+            title="Wordle"
+            meta={wordleCount ? `${nWords(wordleCount)}, 6 prób` : 'brak słów'}
+            disabled={wordleCount === 0}
+            onClick={() => onStart('wordle')}
+          />
+          <ModeTile
+            title="Scenki"
+            meta={sceneCount ? nScenes(sceneCount) : 'brak scenek'}
+            disabled={sceneCount === 0}
+            onClick={() => onStart('sprint')}
+          />
+          <ModeTile
+            title="Słowa"
+            meta="przeglądaj i ucz się"
+            disabled={words.length === 0}
+            onClick={() => onStart('browse')}
+          />
+        </div>
       </section>
 
       <Group title="Rozdziały">
@@ -155,6 +179,22 @@ export function Home({ store, scope, onScope, words, sceneCount, onStart, onOpen
         )}
       </footer>
     </div>
+  )
+}
+
+function ModeTile({ title, meta, disabled, onClick }: { title: string; meta: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-4 py-2.5 text-left transition-[transform,border-color,opacity] duration-150 hover:border-ink/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
+    >
+      <span>
+        <span className="block text-[16px] font-medium">{title}</span>
+        <span className="tnum block text-sm text-ink-soft">{meta}</span>
+      </span>
+      <Chevron />
+    </button>
   )
 }
 

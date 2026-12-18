@@ -43,11 +43,15 @@ export function nextCloze(pool: PoolWord[], distractors: PoolWord[], used: Set<s
   const word = weightedPick(candidates, wordWeight)
   const parts = splitSentence(word)!
 
-  // Dystraktory: najpierw ta sama kategoria, potem reszta; każde słowo wyświetlane inaczej.
+  // Dystraktory: ta sama długość (liczba wyrazów) i kategoria, potem ta sama długość, potem reszta.
+  // Dzięki temu do luki na jedno słowo nie trafia całe zdanie, które od razu odpada.
   const others = [...pool, ...distractors].filter((w) => w.key !== word.key)
+  const len = (w: PoolWord) => core(w.german).split(/\s+/).length
+  const sameLen = others.filter((o) => len(o) === len(word))
   const seen = new Set([word.german])
   const picks: PoolWord[] = []
-  for (const w of [...shuffle(others.filter((o) => o.category === word.category)), ...shuffle(others)]) {
+  const tiers = [shuffle(sameLen.filter((o) => o.category === word.category)), shuffle(sameLen), shuffle(others)]
+  for (const w of tiers.flat()) {
     if (picks.length === 3) break
     if (seen.has(w.german)) continue
     seen.add(w.german)

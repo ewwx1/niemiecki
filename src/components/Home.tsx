@@ -36,10 +36,10 @@ export function Home({ store, scope, onScope, words, sceneCount, clozeCount, wor
   }
 
   const eyebrow = deck
-    ? `Rozdział ${deck.order}${deck.levelHint ? ` · ${deck.levelHint}` : ''}`
+    ? `Kapitel ${deck.order}${deck.levelHint ? ` · ${deck.levelHint}` : ''}`
     : scope.kind === 'all'
-      ? 'Powtórka całości'
-      : 'Powtórka błędów'
+      ? 'Alles wiederholen'
+      : 'Fehler wiederholen'
   const title = deck ? deck.title : scopeLabel(scope, store.decks)
 
   return (
@@ -57,9 +57,9 @@ export function Home({ store, scope, onScope, words, sceneCount, clozeCount, wor
           <p className="tnum mt-2 text-sm text-ink-soft">
             {words.length === 0
               ? scope.kind === 'mistakes'
-                ? 'Brak błędów do powtórki.'
-                : 'Brak słów w tym zakresie.'
-              : `Opanowane: ${progress.mastered} z ${nWords(progress.total)}`}
+                ? 'Keine Fehler zum Wiederholen.'
+                : 'Keine Wörter in diesem Bereich.'
+              : `Gelernt: ${progress.mastered} von ${nWords(progress.total)}`}
           </p>
         </div>
 
@@ -70,43 +70,43 @@ export function Home({ store, scope, onScope, words, sceneCount, clozeCount, wor
             disabled={words.length === 0}
             onClick={() => onStart('survival')}
           >
-            Graj
+            Spielen
           </Button>
           <p className="text-sm text-ink-soft">
-            {GAME_SECONDS} sekund, {START_LIVES} życia. Trzy dobre z rzędu: +2 s i wyższy mnożnik.
+            {GAME_SECONDS} Sekunden, {START_LIVES} Leben. Drei richtige in Folge: +2 s und höherer Multiplikator.
           </p>
         </div>
 
-        <Eyebrow className="mt-8 mb-2">Spokojne tryby, bez limitu czasu</Eyebrow>
+        <Eyebrow className="mt-8 mb-2">Ruhige Modi, ohne Zeitlimit</Eyebrow>
         <div className="grid gap-2 sm:grid-cols-2">
           <ModeTile
-            title="Zdanie z luką"
-            meta={clozeCount ? plural(clozeCount, 'zdanie', 'zdania', 'zdań') : 'brak zdań'}
+            title="Lückensatz"
+            meta={clozeCount ? plural(clozeCount, 'Satz', 'Sätze') : 'keine Sätze'}
             disabled={clozeCount === 0}
             onClick={() => onStart('cloze')}
           />
           <ModeTile
             title="Wordle"
-            meta={wordleCount ? `${nWords(wordleCount)}, 6 prób` : 'brak słów'}
+            meta={wordleCount ? `${nWords(wordleCount)}, 6 Versuche` : 'keine Wörter'}
             disabled={wordleCount === 0}
             onClick={() => onStart('wordle')}
           />
           <ModeTile
-            title="Scenki"
-            meta={sceneCount ? nScenes(sceneCount) : 'brak scenek'}
+            title="Szenen"
+            meta={sceneCount ? nScenes(sceneCount) : 'keine Szenen'}
             disabled={sceneCount === 0}
             onClick={() => onStart('sprint')}
           />
           <ModeTile
-            title="Słowa"
-            meta="przeglądaj i ucz się"
+            title="Wörter"
+            meta="ansehen und lernen"
             disabled={words.length === 0}
             onClick={() => onStart('browse')}
           />
         </div>
       </section>
 
-      <Group title="Rozdziały">
+      <Group title="Kapitel">
         {store.decks.map((d) => {
           const m = masteryRatio(store.allWords.filter((w) => w.deckId === d.id))
           return (
@@ -116,48 +116,48 @@ export function Home({ store, scope, onScope, words, sceneCount, clozeCount, wor
               onClick={() => pick({ kind: 'deck', deckId: d.id })}
               lead={d.order}
               title={d.title}
-              meta={`${nWords(d.words.length)} · ${nScenes(d.scenes.length)}${store.customDeckIds.has(d.id) ? ' · własny' : ''}`}
+              meta={`${nWords(d.words.length)} · ${nScenes(d.scenes.length)}${store.customDeckIds.has(d.id) ? ' · eigenes' : ''}`}
               trail={m.mastered > 0 ? `${Math.round(m.ratio * 100)}%` : undefined}
             />
           )
         })}
       </Group>
 
-      <Group title="Powtórki">
+      <Group title="Wiederholen">
         <Row
           active={scope.kind === 'all'}
           onClick={() => pick({ kind: 'all' })}
-          title="Wszystkie rozdziały"
+          title="Alle Kapitel"
           meta={`${nWords(store.allWords.length)} · ${nScenes(totalScenes)}`}
         />
         <Row
           active={scope.kind === 'mistakes'}
           onClick={() => pick({ kind: 'mistakes' })}
-          title="Trudne słowa"
-          meta={hardCount ? `${plural(hardCount, 'słowo', 'słowa', 'słów')} do powtórki` : 'Brak błędów'}
+          title="Schwierige Wörter"
+          meta={hardCount ? `${plural(hardCount, 'Wort', 'Wörter')} zum Wiederholen` : 'Keine Fehler'}
         />
       </Group>
 
-      <Group title="Najlepsze wyniki">
+      <Group title="Bestenliste">
         {store.highScores.length === 0 ? (
-          <p className="px-5 py-4 text-[15px] text-ink-soft">Zagraj pierwszą rundę, żeby zobaczyć wynik.</p>
+          <p className="px-5 py-4 text-[15px] text-ink-soft">Spiele die erste Runde, um ein Ergebnis zu sehen.</p>
         ) : (
           store.highScores.map((s, i) => (
             <div key={`${s.date}-${i}`} className="flex min-h-12 items-center gap-4 px-5 py-2.5 text-[15px]">
               <span className="tnum w-5 text-center text-ink-soft">{i + 1}</span>
               <span className="tnum w-14 font-semibold">{s.score}</span>
               <span className="min-w-0 flex-1 truncate text-ink-soft">{s.scope}</span>
-              <span className="tnum hidden text-sm text-ink-soft sm:inline">{new Date(s.date).toLocaleDateString('pl-PL')}</span>
+              <span className="tnum hidden text-sm text-ink-soft sm:inline">{new Date(s.date).toLocaleDateString('de-DE')}</span>
             </div>
           ))
         )}
       </Group>
 
       <footer className="flex flex-wrap items-center justify-between gap-3 pb-6">
-        <Button onClick={onOpenImport}>Importuj zestaw (JSON)</Button>
+        <Button onClick={onOpenImport}>Set importieren (JSON)</Button>
         {confirmReset ? (
           <span className="flex animate-enter items-center gap-1">
-            <span className="mr-1 text-sm text-ink-soft">Usunąć wyniki i błędy?</span>
+            <span className="mr-1 text-sm text-ink-soft">Ergebnisse und Fehler löschen?</span>
             <Button
               variant="quiet"
               className="text-ink"
@@ -166,15 +166,15 @@ export function Home({ store, scope, onScope, words, sceneCount, clozeCount, wor
                 setConfirmReset(false)
               }}
             >
-              Usuń
+              Löschen
             </Button>
             <Button variant="quiet" onClick={() => setConfirmReset(false)}>
-              Anuluj
+              Abbrechen
             </Button>
           </span>
         ) : (
           <Button variant="quiet" onClick={() => setConfirmReset(true)}>
-            Wyczyść postępy
+            Fortschritt zurücksetzen
           </Button>
         )}
       </footer>

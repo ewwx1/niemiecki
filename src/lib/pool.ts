@@ -1,15 +1,15 @@
 import type { ChapterDeck, PoolWord, Scope, StoryScene, WordStat } from '../types'
 import { statKey } from './storage'
 
-/** Łączy wbudowane talie z własnymi (własna o tym samym id nadpisuje wbudowaną). */
+/** Führt eingebaute Decks mit eigenen zusammen (ein eigenes Deck mit gleicher id überschreibt das eingebaute). */
 export function mergeDecks(builtin: ChapterDeck[], custom: Record<string, ChapterDeck>): ChapterDeck[] {
   const byId = new Map<string, ChapterDeck>()
   for (const d of builtin) byId.set(d.id, d)
   for (const d of Object.values(custom)) byId.set(d.id, d)
-  return [...byId.values()].sort((a, b) => a.order - b.order || a.title.localeCompare(b.title, 'pl'))
+  return [...byId.values()].sort((a, b) => a.order - b.order || a.title.localeCompare(b.title, 'de'))
 }
 
-/** Wszystkie słowa ze statystykami z localStorage nałożonymi na dane talii. */
+/** Alle Wörter, mit den Statistiken aus localStorage über den Deckdaten. */
 export function allPoolWords(decks: ChapterDeck[], stats: Record<string, WordStat>): PoolWord[] {
   return decks.flatMap((d) =>
     d.words.map((word) => {
@@ -43,13 +43,13 @@ export function scenesForScope(scope: Scope, decks: ChapterDeck[]): { deck: Chap
 }
 
 export function scopeLabel(scope: Scope, decks: ChapterDeck[]): string {
-  if (scope.kind === 'all') return 'Wszystkie rozdziały'
-  if (scope.kind === 'mistakes') return 'Trudne słowa'
+  if (scope.kind === 'all') return 'Alle Kapitel'
+  if (scope.kind === 'mistakes') return 'Schwierige Wörter'
   const d = decks.find((x) => x.id === scope.deckId)
-  return d ? `${d.order}. ${d.title}` : 'Rozdział'
+  return d ? `${d.order}. ${d.title}` : 'Kapitel'
 }
 
-/** Słowo opanowane: było już ćwiczone i nie ma zaległych błędów. */
+/** Gelerntes Wort: wurde schon geübt und hat keine offenen Fehler. */
 export const isMastered = (w: PoolWord) => w.lastReviewed !== null && w.errorCount === 0
 
 export function masteryRatio(words: PoolWord[]): { mastered: number; total: number; ratio: number } {

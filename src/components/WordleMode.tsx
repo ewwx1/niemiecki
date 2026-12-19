@@ -8,7 +8,7 @@ import {
   type LetterState,
 } from '../lib/wordle'
 import type { PoolWord } from '../types'
-import { BackLink, Button, CheckIcon, CrossIcon, Eyebrow, GermanWord, Kbd, Panel } from './ui'
+import { BackLink, Button, CheckIcon, CrossIcon, Eyebrow, TargetWord, Kbd, Panel } from './ui'
 
 interface Props {
   pool: PoolWord[]
@@ -27,9 +27,9 @@ const CELL: Record<LetterState | 'empty' | 'typing', string> = {
 }
 
 const STATE_LABEL: Record<LetterState, string> = {
-  correct: 'na właściwym miejscu',
-  present: 'jest w słowie, w innym miejscu',
-  absent: 'nie ma w słowie',
+  correct: 'an der richtigen Stelle',
+  present: 'im Wort, aber an anderer Stelle',
+  absent: 'nicht im Wort',
 }
 
 /** Wordle na słowach z bazy: jedno słowo na rundę, 6 prób, polskie tłumaczenie jako podpowiedź. Bez limitu czasu. */
@@ -51,7 +51,7 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
   const [played, setPlayed] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const answer = word ? wordleForm(word.german)! : ''
+  const answer = word ? wordleForm(word.target)! : ''
   const win = guesses.includes(answer)
   const finished = word !== null && (win || gaveUp || guesses.length >= WORDLE_TRIES)
 
@@ -69,7 +69,7 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
     e.preventDefault()
     if (!word || finished) return
     if (typed.length !== answer.length) {
-      setMessage(`Wpisz dokładnie ${answer.length} liter.`)
+      setMessage(`Gib genau ${answer.length} Buchstaben ein.`)
       setShake((n) => n + 1)
       return
     }
@@ -110,19 +110,19 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
   if (!word) {
     return (
       <div className="mx-auto flex max-w-xl animate-enter flex-col gap-6">
-        <BackLink onClick={onExit} label="Menu" />
+        <BackLink onClick={onExit} label="Menü" />
         <Panel className="py-10 text-center">
           <Eyebrow>Wordle</Eyebrow>
           <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.01em]">
-            {played > 0 ? 'To już wszystkie słowa' : 'Brak słów do zgadywania'}
+            {played > 0 ? 'Das waren alle Wörter' : 'Keine Wörter zum Raten'}
           </h1>
           <p className="mx-auto mt-2 max-w-sm text-ink-soft">
             {played > 0
-              ? `Odgadnięte: ${won} z ${played}. Wybierz inny rozdział albo wróć później.`
-              : 'W tym zakresie nie ma pojedynczych słów o długości 3 do 9 liter.'}
+              ? `Erraten: ${won} von ${played}. Wähle ein anderes Kapitel oder komm später wieder.`
+              : 'In diesem Bereich gibt es keine einzelnen Wörter mit 3 bis 9 Buchstaben.'}
           </p>
           <Button variant="primary" className="mt-6 min-h-12 px-8" onClick={onExit}>
-            Menu
+            Menü
           </Button>
         </Panel>
       </div>
@@ -140,26 +140,26 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5">
       <div className="flex items-center justify-between gap-4">
-        <BackLink onClick={onExit} label="Menu" />
+        <BackLink onClick={onExit} label="Menü" />
         {played > 0 && (
           <span className="tnum text-sm text-ink-soft">
-            Odgadnięte: {won} z {played}
+            Erraten: {won} von {played}
           </span>
         )}
       </div>
 
       <Panel>
-        <Eyebrow>Wordle · odgadnij niemieckie słowo</Eyebrow>
-        <h1 className="mt-3 text-[34px] leading-tight font-semibold tracking-[-0.02em] text-balance">{word.polish}</h1>
+        <Eyebrow>Wordle · errate das polnische Wort</Eyebrow>
+        <h1 className="mt-3 text-[34px] leading-tight font-semibold tracking-[-0.02em] text-balance">{word.native}</h1>
         <p className="mt-1 min-h-6 text-[15px] text-ink-soft">
-          {len} liter · {word.category}
-          {showHints && ` · zaczyna się na „${answer[0].toUpperCase()}”`}
+          {len} Buchstaben · {word.category}
+          {showHints && ` · beginnt mit „${answer[0].toUpperCase()}“`}
         </p>
 
         <div
           key={shake}
           role="grid"
-          aria-label="Plansza Wordle"
+          aria-label="Wordle-Spielfeld"
           className={`mx-auto mt-6 grid gap-1.5 ${shake ? 'animate-nudge' : ''}`}
           style={{ maxWidth: len * 56 }}
         >
@@ -173,7 +173,7 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
                   <div
                     key={c}
                     role="gridcell"
-                    aria-label={ch ? `${ch}, ${st ? STATE_LABEL[st] : 'wpisana'}` : 'pusta'}
+                    aria-label={ch ? `${ch}, ${st ? STATE_LABEL[st] : 'eingegeben'}` : 'leer'}
                     style={st ? { animationDelay: `${c * 70}ms` } : undefined}
                     className={`flex aspect-square items-center justify-center rounded-xl border-2 text-[22px] font-semibold uppercase transition-colors duration-150 ${st ? 'animate-pop' : ''} ${cls}`}
                   >
@@ -187,13 +187,13 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
 
         <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-ink-soft" aria-hidden>
           <li className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-accent" /> na miejscu
+            <span className="h-3 w-3 rounded bg-accent" /> richtige Stelle
           </li>
           <li className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-ink" /> jest, ale gdzie indziej
+            <span className="h-3 w-3 rounded bg-ink" /> im Wort, andere Stelle
           </li>
           <li className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded border border-line bg-mist" /> brak
+            <span className="h-3 w-3 rounded border border-line bg-mist" /> nicht enthalten
           </li>
         </ul>
 
@@ -212,20 +212,20 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
                 autoCapitalize="off"
                 autoCorrect="off"
                 spellCheck={false}
-                aria-label={`Wpisz słowo, ${len} liter`}
-                placeholder={`${len} liter`}
+                aria-label={`Wort eingeben, ${len} Buchstaben`}
+                placeholder={`${len} Buchstaben`}
                 className="h-14 min-w-0 flex-1 rounded-2xl border border-line bg-mist/60 px-4 text-[19px] tracking-widest uppercase outline-none transition-colors placeholder:tracking-normal placeholder:text-ink-faint placeholder:normal-case focus:border-ink/40 focus:bg-paper"
               />
               <Button type="submit" variant="primary" className="h-14 shrink-0 rounded-2xl px-6">
-                Sprawdź
+                Prüfen
               </Button>
             </div>
             <div className="mt-1 flex items-center justify-between gap-3">
               <span className="text-sm text-ink-soft" role="status">
-                {message || `Próba ${activeRow + 1} z ${WORDLE_TRIES}. Bez ä, ö, ü: pisz a, o, u.`}
+                {message || `Versuch ${activeRow + 1} von ${WORDLE_TRIES}. Ohne Sonderzeichen schreiben (z. B. a statt ą, l statt ł).`}
               </span>
               <Button variant="quiet" className="shrink-0 px-3" onClick={giveUp}>
-                Poddaję się
+                Aufgeben
               </Button>
             </div>
           </form>
@@ -233,11 +233,11 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
           <div className="mt-6 animate-enter border-t border-line pt-4">
             <div className={`flex items-center gap-1.5 text-[17px] font-semibold ${win ? 'text-accent' : ''}`}>
               {win ? <CheckIcon /> : <CrossIcon />}
-              {win ? `Dobrze, próba ${guesses.length}` : 'Tym razem nie'}
+              {win ? `Richtig, Versuch ${guesses.length}` : 'Diesmal nicht'}
             </div>
             <p className="mt-1 text-[15px] text-ink-soft">
-              <GermanWord german={word.german} article={word.article} className="font-semibold text-ink" /> · {word.polish}
-              {word.plural && ` · l.mn. ${word.plural}`}
+              <TargetWord target={word.target} gender={word.gender} className="font-semibold text-ink" /> · {word.native}
+              {word.plural && ` · Plural: ${word.plural}`}
             </p>
             {word.exampleSentence && <p className="text-[15px] text-ink-soft">„{word.exampleSentence}”</p>}
             <div className="mt-4 flex items-center justify-end gap-3">
@@ -245,7 +245,7 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
                 <Kbd>Enter</Kbd>
               </span>
               <Button variant="primary" onClick={nextWord}>
-                Następne słowo
+                Nächstes Wort
               </Button>
             </div>
           </div>

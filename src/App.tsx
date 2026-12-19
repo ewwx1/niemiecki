@@ -19,7 +19,7 @@ export default function App() {
   const [screen, setScreen] = useState<'home' | Mode>('home')
   const [importOpen, setImportOpen] = useState(false)
 
-  // Jeśli wybrana talia zniknęła (np. usunięta), wróć do „Wszystkie rozdziały”.
+  // Wenn das gewählte Deck verschwunden ist (z. B. gelöscht), zurück zu „Alle Kapitel“.
   const effectiveScope: Scope =
     scope.kind === 'deck' && !store.decks.some((d) => d.id === scope.deckId) ? { kind: 'all' } : scope
 
@@ -35,10 +35,10 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-mist/80 backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-4 px-5">
           <button onClick={goHome} className="min-h-11 text-[19px] font-semibold tracking-[-0.01em]">
-            Niemiecki
+            Polnisch
           </button>
           <Switch
-            label="Podpowiedzi"
+            label="Hinweise"
             checked={store.settings.showHints}
             onChange={(v) => store.updateSettings({ showHints: v })}
           />

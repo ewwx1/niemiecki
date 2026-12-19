@@ -1,29 +1,32 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import type { Article } from '../types'
+import type { Gender } from '../types'
 
-export const ARTICLE_GENDER: Record<Article, string> = { der: 'męski', die: 'żeński', das: 'nijaki' }
+export const GENDER_LABEL: Record<Gender, string> = { m: 'maskulin', f: 'feminin', n: 'neutral' }
+
+/** Kurzform neben dem Wort, z. B. „m“ oder „f“. */
+export const GENDER_SHORT: Record<Gender, string> = { m: 'm', f: 'f', n: 'n' }
 
 /**
- * Rodzajnik odróżniany etykietą, nie kolorem: paleta ma tylko 2 kolory + akcent,
+ * Geschlecht als Etykieta (nicht als Farbe), nie kolorem: paleta ma tylko 2 kolory + akcent,
  * a kolor jest zarezerwowany dla oceny odpowiedzi.
  */
-export function ArticleBadge({ article }: { article: Article }) {
+export function GenderBadge({ gender }: { gender: Gender }) {
   return (
     <span
-      title={`rodzaj ${ARTICLE_GENDER[article]}`}
+      title={`Geschlecht: ${GENDER_LABEL[gender]}`}
       className="font-normal text-ink-soft"
     >
-      {article}
+      {GENDER_SHORT[gender]}
     </span>
   )
 }
 
-/** Rzeczownik w formacie „der Tisch”: rodzajnik jako etykieta + słowo. */
-export function GermanWord({ german, article, className = '' }: { german: string; article?: Article; className?: string }) {
+/** Substantiv als „stol (m)“: Wort + Geschlechts-Etykieta. */
+export function TargetWord({ target, gender, className = '' }: { target: string; gender?: Gender; className?: string }) {
   return (
     <span className={`inline-flex items-baseline gap-2 ${className}`}>
-      {article && <ArticleBadge article={article} />}
-      <span>{german}</span>
+      <span>{target}</span>
+      {gender && <GenderBadge gender={gender} />}
     </span>
   )
 }
@@ -63,7 +66,7 @@ export function TimerBar({ remainingMs, totalMs }: { remainingMs: number; totalM
   const seconds = Math.ceil(remainingMs / 1000)
   const urgent = ratio <= 0.2
   return (
-    <div className="flex items-center gap-3" role="timer" aria-label={`Pozostało ${seconds} sekund`}>
+    <div className="flex items-center gap-3" role="timer" aria-label={`Noch ${seconds} Sekunden`}>
       <div className="h-1 flex-1 overflow-hidden rounded-full bg-line">
         <div
           className={`h-full origin-left rounded-full transition-[transform,background-color] duration-100 ease-linear ${urgent ? 'bg-accent' : 'bg-ink'}`}
@@ -89,7 +92,7 @@ export function Heart({ filled }: { filled: boolean }) {
 
 export function Lives({ lives, max }: { lives: number; max: number }) {
   return (
-    <div className="flex gap-1" aria-label={`Życia: ${lives} z ${max}`}>
+    <div className="flex gap-1" aria-label={`Leben: ${lives} von ${max}`}>
       {Array.from({ length: max }, (_, i) => (
         <Heart key={i} filled={i < lives} />
       ))}

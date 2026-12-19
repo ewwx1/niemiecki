@@ -1,24 +1,27 @@
-export type Article = 'der' | 'die' | 'das'
+/** Grammatisches Geschlecht des polnischen Substantivs: m = maskulin, f = feminin, n = neutral. */
+export type Gender = 'm' | 'f' | 'n'
 
-export const ARTICLES: readonly Article[] = ['der', 'die', 'das']
+export const GENDERS: readonly Gender[] = ['m', 'f', 'n']
 
 export interface WordItem {
   id: string
-  german: string
-  article?: Article
+  /** Wort in der Lernsprache (Polnisch, ohne Sonderzeichen). */
+  target: string
+  gender?: Gender
   plural?: string
-  polish: string
+  /** Übersetzung in der Muttersprache (Deutsch). */
+  native: string
   exampleSentence?: string
   category: string
-  /** Liczba błędów; rośnie przy złej odpowiedzi, maleje o 1 przy dobrej (min. 0). */
+  /** Fehlerzähler: steigt bei falscher Antwort, sinkt bei richtiger um 1 (min. 0). */
   errorCount: number
-  /** Znacznik czasu (ms) ostatniej odpowiedzi na to słowo, `null` jeśli nigdy. */
+  /** Zeitstempel (ms) der letzten Antwort, `null` wenn nie. */
   lastReviewed: number | null
 }
 
 export interface StoryStep {
-  promptGerman: string
-  promptPolishHint: string
+  promptTarget: string
+  promptNativeHint: string
   options: string[]
   correctOption: string
   explanation: string
@@ -40,7 +43,7 @@ export interface ChapterDeck {
   scenes: StoryScene[]
 }
 
-/** Statystyka słowa trzymana osobno od talii, klucz: `${deckId}:${wordId}`. */
+/** Wortstatistik, getrennt vom Deck gespeichert, Schlüssel: `${deckId}:${wordId}`. */
 export interface WordStat {
   errorCount: number
   lastReviewed: number | null
@@ -54,13 +57,13 @@ export interface HighScore {
   date: number
 }
 
-/** Zakres ćwiczeń wybrany na ekranie głównym. */
+/** Übungsbereich, der auf dem Startbildschirm gewählt wurde. */
 export type Scope =
   | { kind: 'all' }
   | { kind: 'mistakes' }
   | { kind: 'deck'; deckId: string }
 
-/** Słowo z kontekstem talii, używane w grze. */
+/** Wort mit Deck-Kontext, im Spiel verwendet. */
 export interface PoolWord extends WordItem {
   deckId: string
   key: string

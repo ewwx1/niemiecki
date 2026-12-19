@@ -1,19 +1,19 @@
-import type { Article, WordItem } from '../types'
+import type { Gender, WordItem } from '../types'
 
-/** Pomocnik do zwięzłego zapisu danych startowych. */
+/** Hilfsfunktion für die kompakte Schreibweise der Startdaten. */
 export function w(
   id: string,
-  german: string,
-  polish: string,
+  target: string,
+  native: string,
   category: string,
-  extra: { article?: Article; plural?: string; example?: string } = {},
+  extra: { gender?: Gender; plural?: string; example?: string } = {},
 ): WordItem {
   return {
     id,
-    german,
-    polish,
+    target,
+    native,
     category,
-    article: extra.article,
+    gender: extra.gender,
     plural: extra.plural,
     exampleSentence: extra.example,
     errorCount: 0,

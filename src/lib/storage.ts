@@ -1,6 +1,6 @@
 import type { ChapterDeck, HighScore, WordStat } from '../types'
 
-const PREFIX = 'niemiecki.v1.'
+const PREFIX = 'polnisch.v1.'
 
 export const KEYS = {
   customDecks: `${PREFIX}customDecks`,
@@ -29,8 +29,8 @@ function write(key: string, value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value))
   } catch (err) {
-    // Pełny limit lub tryb prywatny: aplikacja działa dalej, tylko bez zapisu.
-    console.warn('Nie udało się zapisać w localStorage:', key, err)
+    // Speicher voll oder privater Modus: die App läuft weiter, nur ohne Speichern.
+    console.warn('localStorage konnte nicht geschrieben werden:', key, err)
   }
 }
 

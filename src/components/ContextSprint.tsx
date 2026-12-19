@@ -48,18 +48,18 @@ export function ContextSprint({ scenes, scopeLabel, showHints, onExit }: Props) 
   return (
     <div className="mx-auto flex max-w-xl animate-enter flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
-        <BackLink onClick={onExit} label="Menu" />
+        <BackLink onClick={onExit} label="Menü" />
         <span className="truncate text-sm text-ink-soft">{scopeLabel}</span>
       </div>
       <div className="px-1">
-        <h1 className="text-[34px] leading-tight font-semibold tracking-[-0.02em]">Scenki</h1>
+        <h1 className="text-[34px] leading-tight font-semibold tracking-[-0.02em]">Szenen</h1>
         <p className="mt-1 text-[17px] text-ink-soft">
-          Krótkie dialogi. {STEP_SECONDS} sekund na odpowiedź, po każdej krótkie wyjaśnienie.
+          Kurze Dialoge. {STEP_SECONDS} Sekunden pro Antwort, danach eine kurze Erklärung.
         </p>
       </div>
       {scenes.length === 0 ? (
         <Panel>
-          <p className="text-ink-soft">Ten zakres nie ma scenek. Wybierz inny rozdział albo zaimportuj zestaw ze scenkami.</p>
+          <p className="text-ink-soft">Dieser Bereich hat keine Szenen. Wähle ein anderes Kapitel oder importiere ein Set mit Szenen.</p>
         </Panel>
       ) : (
         <ul className="stagger divide-y divide-line overflow-hidden rounded-3xl bg-paper shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
@@ -74,7 +74,7 @@ export function ContextSprint({ scenes, scopeLabel, showHints, onExit }: Props) 
                   <span className="block text-[17px] font-medium">{scene.title}</span>
                   <span className="block text-[15px] text-ink-soft">{scene.settingDescription}</span>
                   <span className="mt-0.5 block text-sm text-ink-soft">
-                    Rozdział {deck.order} · {plural(scene.steps.length, 'krok', 'kroki', 'kroków')}
+                    Kapitel {deck.order} · {plural(scene.steps.length, 'Schritt', 'Schritte')}
                   </span>
                 </span>
                 <Chevron />
@@ -163,17 +163,17 @@ function ScenePlayer({
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5">
       <div className="flex items-center justify-between gap-4">
-        <BackLink onClick={onBack} label="Scenki" />
+        <BackLink onClick={onBack} label="Szenen" />
         {phase !== 'intro' && phase !== 'summary' && (
           <span className="tnum text-sm text-ink-soft">
-            Krok {stepIdx + 1} z {scene.steps.length}
+            Schritt {stepIdx + 1} von {scene.steps.length}
           </span>
         )}
       </div>
 
       {phase === 'intro' && (
         <Panel className="animate-enter px-8 py-12 text-center">
-          <Eyebrow>Scenka</Eyebrow>
+          <Eyebrow>Szene</Eyebrow>
           <h1 className="mt-2 text-[34px] leading-tight font-semibold tracking-[-0.02em] text-balance">{scene.title}</h1>
           <p className="mx-auto mt-3 max-w-md text-[17px] text-ink-soft">{scene.settingDescription}</p>
           <Button variant="primary" className="mt-8 min-h-12 px-9 text-base" onClick={start}>
@@ -189,12 +189,12 @@ function ScenePlayer({
         <>
           <TimerBar remainingMs={timer.remaining} totalMs={STEP_SECONDS * 1000} />
           <Panel key={stepIdx} className={`animate-enter ${phase === 'feedback' && last && !last.correct ? '!animate-nudge' : ''}`}>
-            <div className="text-[26px] leading-snug font-semibold tracking-[-0.01em]">„{step.promptGerman}”</div>
+            <div className="text-[26px] leading-snug font-semibold tracking-[-0.01em]">„{step.promptTarget}”</div>
             {hintOpen ? (
-              <div className="mt-1 mb-6 text-[17px] text-ink-soft">{step.promptPolishHint}</div>
+              <div className="mt-1 mb-6 text-[17px] text-ink-soft">{step.promptNativeHint}</div>
             ) : (
               <Button variant="quiet" className="mb-4 -ml-3 px-3" onClick={() => setHintOpen(true)}>
-                Pokaż tłumaczenie <span className="pointer-coarse:hidden"><Kbd>H</Kbd></span>
+                Übersetzung zeigen <span className="pointer-coarse:hidden"><Kbd>H</Kbd></span>
               </Button>
             )}
             <div className="grid gap-2.5">
@@ -221,7 +221,7 @@ function ScenePlayer({
               <div className="mt-5 animate-enter border-t border-line pt-4">
                 <div className={`flex items-center gap-1.5 text-[17px] font-semibold ${last.correct ? 'text-accent' : ''}`}>
                   {last.correct ? <CheckIcon /> : <CrossIcon />}
-                  {last.correct ? 'Dobrze' : last.given === null ? 'Czas minął' : 'Nie tym razem'}
+                  {last.correct ? 'Richtig' : last.given === null ? 'Zeit abgelaufen' : 'Diesmal nicht'}
                 </div>
                 <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">{step.explanation}</p>
                 <div className="mt-4 flex items-center justify-end gap-3">
@@ -229,7 +229,7 @@ function ScenePlayer({
                     <Kbd>Enter</Kbd>
                   </span>
                   <Button variant="primary" onClick={next}>
-                    {stepIdx + 1 >= scene.steps.length ? 'Podsumowanie' : 'Dalej'}
+                    {stepIdx + 1 >= scene.steps.length ? 'Zusammenfassung' : 'Weiter'}
                   </Button>
                 </div>
               </div>
@@ -237,7 +237,7 @@ function ScenePlayer({
           </Panel>
           {phase === 'question' && (
             <p className="text-center text-sm text-ink-soft pointer-coarse:hidden">
-              <Kbd>1</Kbd>–<Kbd>{options.length}</Kbd> wybór · <Kbd>H</Kbd> tłumaczenie
+              <Kbd>1</Kbd>–<Kbd>{options.length}</Kbd> Auswahl · <Kbd>H</Kbd> Übersetzung
             </p>
           )}
         </>
@@ -264,38 +264,38 @@ function SceneSummary({
   return (
     <div className="flex animate-enter flex-col gap-8">
       <div className="pt-6 text-center">
-        <Eyebrow>Podsumowanie</Eyebrow>
+        <Eyebrow>Zusammenfassung</Eyebrow>
         <div className="tnum mt-2 animate-pop text-7xl font-semibold tracking-[-0.03em]">
           {good}/{results.length}
         </div>
         <div className={`mt-2 font-semibold ${mistakes.length === 0 ? 'text-accent' : 'text-ink-soft'}`}>
-          {mistakes.length === 0 ? 'Bez błędów' : `Błędy: ${mistakes.length}`}
+          {mistakes.length === 0 ? 'Fehlerfrei' : `Fehler: ${mistakes.length}`}
         </div>
       </div>
       <div className="flex flex-wrap justify-center gap-3">
         {onNext && (
           <Button variant="primary" className="min-h-12 px-8" onClick={onNext}>
-            Następna scenka
+            Nächste Szene
           </Button>
         )}
         <Button variant={onNext ? 'secondary' : 'primary'} className="min-h-12" onClick={onReplay}>
-          Powtórz
+          Wiederholen
         </Button>
         <Button className="min-h-12" onClick={onBack}>
-          Lista scenek
+          Szenenliste
         </Button>
       </div>
       {mistakes.length > 0 && (
         <section>
-          <Eyebrow className="mb-2 px-5">Twoje błędy</Eyebrow>
+          <Eyebrow className="mb-2 px-5">Deine Fehler</Eyebrow>
           <ul className="stagger divide-y divide-line overflow-hidden rounded-3xl bg-paper">
             {mistakes.map((m, i) => (
               <li key={i} className="px-5 py-4 text-[15px]">
-                <div className="text-[17px] font-semibold">„{m.step.promptGerman}”</div>
-                <div className="text-ink-soft">{m.step.promptPolishHint}</div>
+                <div className="text-[17px] font-semibold">„{m.step.promptTarget}”</div>
+                <div className="text-ink-soft">{m.step.promptNativeHint}</div>
                 <div className="mt-2 flex items-start gap-1.5">
                   <CrossIcon className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span className="line-through decoration-1">{m.given === null ? 'brak odpowiedzi' : m.given}</span>
+                  <span className="line-through decoration-1">{m.given === null ? 'keine Antwort' : m.given}</span>
                 </div>
                 <div className="flex items-start gap-1.5 font-medium text-accent">
                   <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" />

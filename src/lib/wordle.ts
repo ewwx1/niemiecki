@@ -1,5 +1,5 @@
 import type { PoolWord } from '../types'
-import { stripUmlauts } from './answer'
+import { stripDiacritics } from './answer'
 import { weightedPick } from './random'
 import { wordWeight } from './survival'
 
@@ -10,16 +10,16 @@ export const WORDLE_MAX = 9
 export type LetterState = 'correct' | 'present' | 'absent'
 
 /** Słowo do Wordle: jedno słowo z liter a–z (bez spacji, cyfr, znaków specjalnych). */
-export function wordleForm(german: string): string | null {
-  const s = stripUmlauts(german).toLowerCase()
+export function wordleForm(target: string): string | null {
+  const s = stripDiacritics(target).toLowerCase()
   return /^[a-z]+$/.test(s) && s.length >= WORDLE_MIN && s.length <= WORDLE_MAX ? s : null
 }
 
-export const hasWordle = (w: PoolWord) => wordleForm(w.german) !== null
+export const hasWordle = (w: PoolWord) => wordleForm(w.target) !== null
 
-/** Czyści wpis do liter a–z (ä→a, ß→ss) i przycina do długości słowa. */
+/** Czyści wpis do liter a–z (polskie znaki → a–z) i przycina do długości słowa. */
 export function cleanGuess(input: string, length: number): string {
-  return stripUmlauts(input).toLowerCase().replace(/[^a-z]/g, '').slice(0, length)
+  return stripDiacritics(input).toLowerCase().replace(/[^a-z]/g, '').slice(0, length)
 }
 
 /** Ocena zgadywania z poprawną obsługą powtórzonych liter (dwa przebiegi jak w Wordle). */

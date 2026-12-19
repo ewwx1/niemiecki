@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useCountdown } from '../hooks/useCountdown'
-import { checkTypedAnswer, displayGerman } from '../lib/answer'
+import { checkTypedAnswer } from '../lib/answer'
 import {
   BASE_POINTS,
   GAME_SECONDS,
@@ -13,7 +13,7 @@ import {
   type QuestionType,
 } from '../lib/survival'
 import type { HighScore, PoolWord } from '../types'
-import { ARTICLE_GENDER, BackLink, Button, CheckIcon, CrossIcon, Eyebrow, GermanWord, Kbd, Lives, Panel, TimerBar } from './ui'
+import { GENDER_LABEL, BackLink, Button, CheckIcon, CrossIcon, Eyebrow, TargetWord, Kbd, Lives, Panel, TimerBar } from './ui'
 
 interface Props {
   pool: PoolWord[]
@@ -42,9 +42,9 @@ interface Mistake {
 }
 
 const TYPE_LABEL: Record<QuestionType, string> = {
-  article: 'Który rodzajnik?',
-  'de-pl': 'Co to znaczy?',
-  'pl-de': 'Wpisz po niemiecku',
+  gender: 'Welches Geschlecht?',
+  recognize: 'Was bedeutet das?',
+  type: 'Schreibe auf Polnisch',
 }
 
 const CORRECT_DELAY = 700
@@ -119,11 +119,9 @@ function SurvivalRound({
     (given: string) => {
       if (feedback || over) return
       let correct: boolean
-      let note: string | undefined
-      if (question.type === 'pl-de') {
-        const res = checkTypedAnswer(given, question.word.german, question.word.article)
-        correct = res.correct
-        if (res.articleMissing) note = `Pamiętaj rodzajnik: ${displayGerman(question.word.german, question.word.article)}`
+      const note: string | undefined = undefined
+      if (question.type === 'type') {
+        correct = checkTypedAnswer(given, question.word.target).correct
       } else {
         correct = given === question.correct
       }
@@ -188,7 +186,7 @@ function SurvivalRound({
         }
         return
       }
-      if (question.type !== 'pl-de' && /^[1-4]$/.test(e.key)) {
+      if (question.type !== 'type' && /^[1-4]$/.test(e.key)) {
         const opt = question.options[Number(e.key) - 1]
         if (opt) answer(opt)
       }
@@ -224,7 +222,7 @@ function SurvivalRound({
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5">
       <div className="flex items-center justify-between gap-4">
-        <BackLink onClick={onExit} label="Menu" />
+        <BackLink onClick={onExit} label="Menü" />
         <span className="truncate text-sm text-ink-soft">{scopeLabel}</span>
       </div>
 
@@ -235,14 +233,14 @@ function SurvivalRound({
         <div className="flex items-center gap-3">
           <span
             key={multiplier}
-            title={`Mnożnik rośnie o 1 co ${STREAK_STEP} dobre odpowiedzi z rzędu`}
+            title={`Der Multiplikator steigt alle ${STREAK_STEP} richtigen Antworten in Folge um 1`}
             className={`tnum animate-pop rounded-full px-2.5 py-0.5 text-sm font-semibold ${
               multiplier > 1 ? 'bg-accent text-white' : 'bg-ink/5 text-ink-soft'
             }`}
           >
             ×{multiplier}
           </span>
-          <span key={score} className="tnum animate-pop text-3xl font-semibold tracking-tight" aria-label={`Wynik ${score}`}>
+          <span key={score} className="tnum animate-pop text-3xl font-semibold tracking-tight" aria-label={`Punkte ${score}`}>
             {score}
           </span>
         </div>
@@ -251,17 +249,17 @@ function SurvivalRound({
       <Panel key={questionNo} className={`animate-enter ${feedback && !feedback.correct ? '!animate-nudge' : ''}`}>
         <Eyebrow>{TYPE_LABEL[question.type]}</Eyebrow>
 
-        {question.type === 'article' && (
+        {question.type === 'gender' && (
           <>
-            <div className="mt-3 text-[40px] leading-tight font-semibold tracking-[-0.02em]">{w.german}</div>
-            <div className="mb-6 min-h-6 text-[17px] text-ink-soft">{showHints ? w.polish : ''}</div>
+            <div className="mt-3 text-[40px] leading-tight font-semibold tracking-[-0.02em]">{w.target}</div>
+            <div className="mb-6 min-h-6 text-[17px] text-ink-soft">{showHints ? w.native : ''}</div>
             <div className="grid grid-cols-3 gap-3">
               {question.options.map((a, i) => (
                 <OptionButton
                   key={a}
                   index={i}
                   label={a}
-                  sub={ARTICLE_GENDER[a]}
+                  sub={GENDER_LABEL[a]}
                   center
                   state={optionState(feedback, a, question.correct)}
                   onClick={() => answer(a)}
@@ -271,10 +269,10 @@ function SurvivalRound({
           </>
         )}
 
-        {question.type === 'de-pl' && (
+        {question.type === 'recognize' && (
           <>
-            <GermanWord german={w.german} article={w.article} className="mt-3 text-[40px] leading-tight font-semibold tracking-[-0.02em]" />
-            <div className="mb-6 min-h-6 text-[15px] text-ink-soft">{showHints && w.plural ? `l.mn. ${w.plural}` : ''}</div>
+            <TargetWord target={w.target} gender={w.gender} className="mt-3 text-[40px] leading-tight font-semibold tracking-[-0.02em]" />
+            <div className="mb-6 min-h-6 text-[15px] text-ink-soft">{showHints && w.plural ? `Plural: ${w.plural}` : ''}</div>
             <div className="grid gap-2.5 sm:grid-cols-2">
               {question.options.map((o, i) => (
                 <OptionButton key={o} index={i} label={o} state={optionState(feedback, o, question.correct)} onClick={() => answer(o)} />
@@ -283,12 +281,12 @@ function SurvivalRound({
           </>
         )}
 
-        {question.type === 'pl-de' && (
+        {question.type === 'type' && (
           <form onSubmit={onSubmit}>
-            <div className="mt-3 text-[34px] leading-tight font-semibold tracking-[-0.02em]">{w.polish}</div>
+            <div className="mt-3 text-[34px] leading-tight font-semibold tracking-[-0.02em]">{w.native}</div>
             <div className="mb-6 text-[15px] text-ink-soft">
-              {w.article ? 'Rzeczownik: wpisz z rodzajnikiem.' : `Kategoria: ${w.category}.`}
-              {showHints && ` Zaczyna się na „${w.german.charAt(0)}”, ${w.german.length} znaków.`}
+              {`Kategorie: ${w.category}.`}
+              {showHints && ` Beginnt mit „${w.target.charAt(0)}“, ${w.target.length} Zeichen.`}
             </div>
             <div className="flex gap-2">
               <input
@@ -299,18 +297,18 @@ function SurvivalRound({
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                aria-label="Odpowiedź po niemiecku"
-                placeholder={w.article ? 'np. der …' : 'Po niemiecku…'}
+                aria-label="Antwort auf Polnisch"
+                placeholder="Auf Polnisch…"
                 className="h-14 min-w-0 flex-1 rounded-2xl border border-line bg-mist/60 px-4 text-[19px] outline-none transition-colors placeholder:text-ink-faint focus:border-ink/40 focus:bg-paper disabled:opacity-60"
               />
               <Button type="submit" variant="primary" className="h-14 shrink-0 rounded-2xl px-6" disabled={!!feedback || !typed.trim()}>
-                Sprawdź
+                Prüfen
               </Button>
             </div>
             <div className="mt-1 flex items-center justify-between gap-3">
-              <span className="text-sm text-ink-soft">Wielkość liter nie ma znaczenia.</span>
+              <span className="text-sm text-ink-soft">Groß-/Kleinschreibung und Sonderzeichen sind egal.</span>
               <Button variant="quiet" className="shrink-0 px-3" disabled={!!feedback} onClick={() => answer('')}>
-                Nie wiem
+                Weiß nicht
               </Button>
             </div>
           </form>
@@ -322,15 +320,15 @@ function SurvivalRound({
       <p className="text-center text-sm text-ink-soft pointer-coarse:hidden">
         {feedback ? (
           <>
-            <Kbd>Enter</Kbd> dalej
+            <Kbd>Enter</Kbd> weiter
           </>
-        ) : question.type === 'pl-de' ? (
+        ) : question.type === 'type' ? (
           <>
-            <Kbd>Enter</Kbd> sprawdź
+            <Kbd>Enter</Kbd> prüfen
           </>
         ) : (
           <>
-            <Kbd>1</Kbd>–<Kbd>{question.options.length}</Kbd> wybór
+            <Kbd>1</Kbd>–<Kbd>{question.options.length}</Kbd> Auswahl
           </>
         )}
       </p>
@@ -397,10 +395,10 @@ function FeedbackLine({ feedback, question }: { feedback: Feedback; question: Qu
     return (
       <div className="mt-5 flex animate-enter flex-wrap items-center gap-x-3 gap-y-1 text-[17px]">
         <span className="inline-flex items-center gap-1.5 font-semibold text-accent">
-          <CheckIcon /> Dobrze
+          <CheckIcon /> Richtig
         </span>
         <span className="tnum font-semibold text-accent">+{feedback.points}</span>
-        {feedback.bonus && <span className="font-medium">Seria · +2 s</span>}
+        {feedback.bonus && <span className="font-medium">Serie · +2 s</span>}
         {feedback.note && <span className="w-full text-[15px] text-ink-soft">{feedback.note}</span>}
       </div>
     )
@@ -410,9 +408,9 @@ function FeedbackLine({ feedback, question }: { feedback: Feedback; question: Qu
       <div className="flex items-start gap-2 text-[17px]">
         <CrossIcon className="mt-0.5 h-5 w-5 shrink-0" />
         <div>
-          <span className="text-ink-soft">{feedback.given ? 'Poprawnie: ' : 'Odpowiedź: '}</span>
-          <GermanWord german={w.german} article={w.article} className="font-semibold" />
-          <span className="text-ink-soft"> · {w.polish}</span>
+          <span className="text-ink-soft">{feedback.given ? 'Richtig: ' : 'Antwort: '}</span>
+          <TargetWord target={w.target} gender={w.gender} className="font-semibold" />
+          <span className="text-ink-soft"> · {w.native}</span>
           {w.exampleSentence && <div className="mt-1 text-[15px] text-ink-soft">„{w.exampleSentence}”</div>}
         </div>
       </div>
@@ -445,14 +443,14 @@ function GameOver({
   return (
     <div className="mx-auto flex max-w-xl animate-enter flex-col gap-8">
       <div className="pt-6 text-center">
-        <Eyebrow>{reason === 'time' ? 'Koniec czasu' : 'Koniec żyć'}</Eyebrow>
+        <Eyebrow>{reason === 'time' ? 'Zeit abgelaufen' : 'Keine Leben mehr'}</Eyebrow>
         <div className="tnum mt-2 animate-pop text-7xl font-semibold tracking-[-0.03em]">{score}</div>
-        {rank >= 0 && <div className="mt-2 font-semibold text-accent">Nowy rekord · miejsce {rank + 1}</div>}
+        {rank >= 0 && <div className="mt-2 font-semibold text-accent">Neuer Rekord · Platz {rank + 1}</div>}
         <div className="mx-auto mt-6 grid max-w-sm grid-cols-3 divide-x divide-line">
           {[
-            ['Dobre', correct],
-            ['Seria', bestStreak],
-            ['Błędy', mistakes.length],
+            ['Richtig', correct],
+            ['Serie', bestStreak],
+            ['Fehler', mistakes.length],
           ].map(([k, v]) => (
             <div key={k}>
               <div className="tnum text-2xl font-semibold">{v}</div>
@@ -464,24 +462,24 @@ function GameOver({
 
       <div className="flex justify-center gap-3">
         <Button variant="primary" className="min-h-12 px-8" onClick={onRestart}>
-          Zagraj jeszcze raz
+          Nochmal spielen
         </Button>
         <Button className="min-h-12" onClick={onExit}>
-          Menu
+          Menü
         </Button>
       </div>
 
       {uniqueMistakes.length > 0 && (
         <section>
-          <Eyebrow className="mb-2 px-5">Do powtórki</Eyebrow>
+          <Eyebrow className="mb-2 px-5">Zum Wiederholen</Eyebrow>
           <ul className="stagger divide-y divide-line overflow-hidden rounded-3xl bg-paper">
             {uniqueMistakes.map((m) => (
               <li key={m.word.key} className="px-5 py-3">
                 <div className="flex items-baseline justify-between gap-3">
-                  <GermanWord german={m.word.german} article={m.word.article} className="text-[17px] font-semibold" />
-                  <span className="text-right text-ink-soft">{m.word.polish}</span>
+                  <TargetWord target={m.word.target} gender={m.word.gender} className="text-[17px] font-semibold" />
+                  <span className="text-right text-ink-soft">{m.word.native}</span>
                 </div>
-                <div className="text-sm text-ink-soft">Twoja odpowiedź: {m.given ? `„${m.given}”` : 'brak'}</div>
+                <div className="text-sm text-ink-soft">Deine Antwort: {m.given ? `„${m.given}“` : 'keine'}</div>
               </li>
             ))}
           </ul>
@@ -490,7 +488,7 @@ function GameOver({
 
       {highScores.length > 0 && (
         <section>
-          <Eyebrow className="mb-2 px-5">Najlepsze wyniki</Eyebrow>
+          <Eyebrow className="mb-2 px-5">Bestenliste</Eyebrow>
           <ol className="divide-y divide-line overflow-hidden rounded-3xl bg-paper">
             {highScores.map((s, i) => (
               <li key={`${s.date}-${i}`} className="flex min-h-12 items-center gap-4 px-5 py-2.5 text-[15px]">

@@ -22,6 +22,21 @@
   --color-black: #000000;
   --color-transparent: transparent;
 
+  /* Skala tekstu: 13 / 15 / 17 / 20, dalej rozmiary wyświetlane (28, 34, 40, 48, 72). */
+  --text-xs: 13px;
+  --text-xs--line-height: 18px;
+  --text-sm: 15px;
+  --text-sm--line-height: 22px;
+  --text-base: 17px;
+  --text-base--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+
+  /* Promienie: kontrolki 12, karty 20, duże powierzchnie 24. */
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-hero: 24px;
+
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -56,7 +71,7 @@ body { background: var(--color-mist); color: var(--color-ink); }
 
 ::selection { background: var(--color-accent-soft); }
 
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 12px; }
+:focus-visible:not(input, textarea, select) { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 12px; }
 
 .tnum { font-variant-numeric: tabular-nums; }
 

@@ -34,7 +34,7 @@ export default function App() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 bg-mist/80 backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-4 px-5">
-          <button onClick={goHome} className="min-h-11 text-[19px] font-semibold tracking-[-0.01em]">
+          <button onClick={goHome} className="min-h-11 text-xl font-medium tracking-[-0.01em]">
             Niemiecki
           </button>
           <Switch

@@ -30,7 +30,7 @@ export function GermanWord({ german, article, className = '' }: { german: string
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex min-w-5 items-center justify-center rounded-md border border-line bg-paper px-1.5 font-sans text-[11px] font-medium leading-5 text-ink-soft">
+    <kbd className="inline-flex min-w-5 items-center justify-center rounded-md border border-line bg-paper px-1.5 font-sans text-xs font-medium leading-5 text-ink-soft">
       {children}
     </kbd>
   )
@@ -38,7 +38,7 @@ export function Kbd({ children }: { children: ReactNode }) {
 
 type Variant = 'primary' | 'secondary' | 'quiet'
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-accent text-white hover:brightness-110 font-semibold',
+  primary: 'bg-accent text-white hover:brightness-110 font-medium',
   secondary: 'bg-paper text-ink border border-line hover:border-ink/25 font-medium',
   quiet: 'text-ink-soft hover:text-ink font-medium',
 }
@@ -51,7 +51,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] transition-[transform,filter,border-color,color] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 text-sm transition-[transform,filter,border-color,color] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35 ${VARIANTS[variant]} ${className}`}
       {...rest}
     />
   )
@@ -70,7 +70,7 @@ export function TimerBar({ remainingMs, totalMs }: { remainingMs: number; totalM
           style={{ transform: `scaleX(${ratio})` }}
         />
       </div>
-      <span className={`tnum w-9 text-right text-sm font-semibold ${urgent ? 'text-accent' : 'text-ink'}`}>{seconds}s</span>
+      <span className={`tnum w-9 text-right text-sm font-medium ${urgent ? 'text-accent' : 'text-ink'}`}>{seconds}s</span>
     </div>
   )
 }
@@ -80,8 +80,8 @@ export function Heart({ filled }: { filled: boolean }) {
     <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
       <path
         d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"
-        className={`transition-all duration-300 ${filled ? 'fill-ink stroke-ink' : 'fill-transparent stroke-ink/25'}`}
-        strokeWidth="1.6"
+        className={`transition-[fill,stroke] duration-300 ${filled ? 'fill-ink stroke-ink' : 'fill-transparent stroke-ink/25'}`}
+        strokeWidth="2"
       />
     </svg>
   )
@@ -98,7 +98,7 @@ export function Lives({ lives, max }: { lives: number; max: number }) {
 }
 
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-3xl bg-paper p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)] ${className}`}>{children}</div>
+  return <div className={`rounded-card bg-paper p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)] ${className}`}>{children}</div>
 }
 
 /** Przełącznik w stylu iOS, cel dotykowy 44 px. */
@@ -109,12 +109,12 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="inline-flex min-h-11 items-center gap-3 text-[15px] font-medium text-ink"
+      className="inline-flex min-h-11 items-center gap-3 text-sm font-medium text-ink"
     >
       {label}
-      <span className={`relative h-[26px] w-[44px] rounded-full transition-colors duration-200 ${checked ? 'bg-accent' : 'bg-ink/15'}`}>
+      <span className={`relative h-7 w-12 rounded-full transition-colors duration-200 ${checked ? 'bg-accent' : 'bg-ink/15'}`}>
         <span
-          className={`absolute top-[3px] left-[3px] h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-[var(--ease-spring)] ${checked ? 'translate-x-[18px]' : ''}`}
+          className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow-sm transition-transform duration-200 ease-[var(--ease-spring)] ${checked ? 'translate-x-5' : ''}`}
         />
       </span>
     </button>
@@ -125,7 +125,7 @@ export function BackLink({ onClick, label }: { onClick: () => void; label: strin
   return (
     <button
       onClick={onClick}
-      className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[15px] font-medium text-ink-soft transition-colors hover:text-ink"
+      className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink"
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
         <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -146,7 +146,7 @@ export function Chevron() {
 export function CheckIcon({ className = 'h-5 w-5' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -154,14 +154,14 @@ export function CheckIcon({ className = 'h-5 w-5' }: { className?: string }) {
 export function CrossIcon({ className = 'h-5 w-5' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <path d="M6.5 6.5l11 11m0-11-11 11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M6.5 6.5l11 11m0-11-11 11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   )
 }
 
 /** Mała etykieta sekcji. Jeden styl w całej aplikacji. */
 export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`text-[13px] font-semibold text-ink-soft ${className}`}>{children}</div>
+  return <div className={`text-xs font-medium text-ink-soft ${className}`}>{children}</div>
 }
 
 /** Pasek postępu opanowania rozdziału. */

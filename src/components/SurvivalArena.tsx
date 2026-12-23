@@ -236,7 +236,7 @@ function SurvivalRound({
           <span
             key={multiplier}
             title={`Mnożnik rośnie o 1 co ${STREAK_STEP} dobre odpowiedzi z rzędu`}
-            className={`tnum animate-pop rounded-full px-2.5 py-0.5 text-sm font-semibold ${
+            className={`tnum animate-pop rounded-full px-3 py-0.5 text-sm font-medium ${
               multiplier > 1 ? 'bg-accent text-white' : 'bg-ink/5 text-ink-soft'
             }`}
           >
@@ -254,7 +254,7 @@ function SurvivalRound({
         {question.type === 'article' && (
           <>
             <div className="mt-3 text-[40px] leading-tight font-semibold tracking-[-0.02em]">{w.german}</div>
-            <div className="mb-6 min-h-6 text-[17px] text-ink-soft">{showHints ? w.polish : ''}</div>
+            <div className="mb-6 min-h-6 text-base text-ink-soft">{showHints ? w.polish : ''}</div>
             <div className="grid grid-cols-3 gap-3">
               {question.options.map((a, i) => (
                 <OptionButton
@@ -274,8 +274,8 @@ function SurvivalRound({
         {question.type === 'de-pl' && (
           <>
             <GermanWord german={w.german} article={w.article} className="mt-3 text-[40px] leading-tight font-semibold tracking-[-0.02em]" />
-            <div className="mb-6 min-h-6 text-[15px] text-ink-soft">{showHints && w.plural ? `l.mn. ${w.plural}` : ''}</div>
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <div className="mb-6 min-h-6 text-sm text-ink-soft">{showHints && w.plural ? `l.mn. ${w.plural}` : ''}</div>
+            <div className="grid gap-3 sm:grid-cols-2">
               {question.options.map((o, i) => (
                 <OptionButton key={o} index={i} label={o} state={optionState(feedback, o, question.correct)} onClick={() => answer(o)} />
               ))}
@@ -286,9 +286,9 @@ function SurvivalRound({
         {question.type === 'pl-de' && (
           <form onSubmit={onSubmit}>
             <div className="mt-3 text-[34px] leading-tight font-semibold tracking-[-0.02em]">{w.polish}</div>
-            <div className="mb-6 text-[15px] text-ink-soft">
-              {w.article ? 'Rzeczownik: wpisz z rodzajnikiem.' : `Kategoria: ${w.category}.`}
-              {showHints && ` Zaczyna się na „${w.german.charAt(0)}”, ${w.german.length} znaków.`}
+            <div className="mb-6 text-sm text-ink-soft">
+              {w.article ? 'Rzeczownik: wpisz z rodzajnikiem' : `Kategoria: ${w.category}`}
+              {showHints && ` · zaczyna się na „${w.german.charAt(0)}”, ${w.german.length} znaków`}
             </div>
             <div className="flex gap-2">
               <input
@@ -301,14 +301,14 @@ function SurvivalRound({
                 spellCheck={false}
                 aria-label="Odpowiedź po niemiecku"
                 placeholder={w.article ? 'np. der …' : 'Po niemiecku…'}
-                className="h-14 min-w-0 flex-1 rounded-2xl border border-line bg-mist/60 px-4 text-[19px] outline-none transition-colors placeholder:text-ink-faint focus:border-ink/40 focus:bg-paper disabled:opacity-60"
+                className="h-14 min-w-0 flex-1 rounded-control border border-line bg-mist/60 px-4 text-xl outline-none transition-colors placeholder:text-ink-soft focus:border-accent focus:ring-4 focus:ring-accent/15 focus:bg-paper disabled:opacity-60"
               />
-              <Button type="submit" variant="primary" className="h-14 shrink-0 rounded-2xl px-6" disabled={!!feedback || !typed.trim()}>
+              <Button type="submit" variant="primary" className="h-14 shrink-0 rounded-control px-6" disabled={!!feedback || !typed.trim()}>
                 Sprawdź
               </Button>
             </div>
             <div className="mt-1 flex items-center justify-between gap-3">
-              <span className="text-sm text-ink-soft">Wielkość liter nie ma znaczenia.</span>
+              <span className="text-sm text-ink-soft">Wielkość liter nie ma znaczenia</span>
               <Button variant="quiet" className="shrink-0 px-3" disabled={!!feedback} onClick={() => answer('')}>
                 Nie wiem
               </Button>
@@ -374,17 +374,17 @@ export function OptionButton({
       type="button"
       onClick={onClick}
       disabled={state !== 'idle'}
-      className={`relative flex min-h-14 items-center gap-3 rounded-2xl border px-4 py-3 text-left text-[17px] transition-[transform,background-color,border-color,opacity] duration-200 active:scale-[0.98] disabled:cursor-default ${
+      className={`relative flex min-h-14 items-center gap-3 rounded-control border px-4 py-3 text-left text-base transition-[transform,background-color,border-color,opacity] duration-200 active:scale-[0.98] disabled:cursor-default ${
         center ? 'flex-col justify-center gap-0 text-center' : ''
       } ${stateCls}`}
     >
       {!center && (
         <span className={`tnum w-4 text-sm ${state === 'correct' ? 'text-white/80' : 'text-ink-soft'}`}>{index + 1}</span>
       )}
-      <span className={`${center ? 'text-[22px] font-semibold' : 'flex-1'} ${state === 'wrong' ? 'line-through decoration-2' : ''}`}>
+      <span className={`${center ? 'text-2xl font-semibold' : 'flex-1'} ${state === 'wrong' ? 'line-through decoration-2' : ''}`}>
         {label}
       </span>
-      {sub && <span className={`text-[13px] ${state === 'correct' ? 'text-white/80' : 'text-ink-soft'}`}>{sub}</span>}
+      {sub && <span className={`text-xs ${state === 'correct' ? 'text-white/80' : 'text-ink-soft'}`}>{sub}</span>}
       {state === 'correct' && <CheckIcon className={`h-5 w-5 animate-pop ${center ? 'absolute top-2 right-2' : ''}`} />}
       {state === 'wrong' && <CrossIcon className={`h-5 w-5 animate-pop ${center ? 'absolute top-2 right-2' : ''}`} />}
     </button>
@@ -395,25 +395,25 @@ function FeedbackLine({ feedback, question }: { feedback: Feedback; question: Qu
   const w = question.word
   if (feedback.correct) {
     return (
-      <div className="mt-5 flex animate-enter flex-wrap items-center gap-x-3 gap-y-1 text-[17px]">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-accent">
+      <div className="mt-5 flex animate-enter flex-wrap items-center gap-x-3 gap-y-1 text-base">
+        <span className="inline-flex items-center gap-2 font-medium text-accent">
           <CheckIcon /> Dobrze
         </span>
-        <span className="tnum font-semibold text-accent">+{feedback.points}</span>
+        <span className="tnum font-medium text-accent">+{feedback.points}</span>
         {feedback.bonus && <span className="font-medium">Seria · +2 s</span>}
-        {feedback.note && <span className="w-full text-[15px] text-ink-soft">{feedback.note}</span>}
+        {feedback.note && <span className="w-full text-sm text-ink-soft">{feedback.note}</span>}
       </div>
     )
   }
   return (
     <div className="mt-5 animate-enter border-t border-line pt-4">
-      <div className="flex items-start gap-2 text-[17px]">
+      <div className="flex items-start gap-2 text-base">
         <CrossIcon className="mt-0.5 h-5 w-5 shrink-0" />
         <div>
           <span className="text-ink-soft">{feedback.given ? 'Poprawnie: ' : 'Odpowiedź: '}</span>
-          <GermanWord german={w.german} article={w.article} className="font-semibold" />
+          <GermanWord german={w.german} article={w.article} className="font-medium" />
           <span className="text-ink-soft"> · {w.polish}</span>
-          {w.exampleSentence && <div className="mt-1 text-[15px] text-ink-soft">„{w.exampleSentence}”</div>}
+          {w.exampleSentence && <div className="mt-1 text-sm text-ink-soft">„{w.exampleSentence}”</div>}
         </div>
       </div>
     </div>
@@ -447,7 +447,7 @@ function GameOver({
       <div className="pt-6 text-center">
         <Eyebrow>{reason === 'time' ? 'Koniec czasu' : 'Koniec żyć'}</Eyebrow>
         <div className="tnum mt-2 animate-pop text-7xl font-semibold tracking-[-0.03em]">{score}</div>
-        {rank >= 0 && <div className="mt-2 font-semibold text-accent">Nowy rekord · miejsce {rank + 1}</div>}
+        {rank >= 0 && <div className="mt-2 font-medium text-accent">Nowy rekord · miejsce {rank + 1}</div>}
         <div className="mx-auto mt-6 grid max-w-sm grid-cols-3 divide-x divide-line">
           {[
             ['Dobre', correct],
@@ -474,11 +474,11 @@ function GameOver({
       {uniqueMistakes.length > 0 && (
         <section>
           <Eyebrow className="mb-2 px-5">Do powtórki</Eyebrow>
-          <ul className="stagger divide-y divide-line overflow-hidden rounded-3xl bg-paper">
+          <ul className="stagger divide-y divide-line overflow-hidden rounded-card bg-paper">
             {uniqueMistakes.map((m) => (
               <li key={m.word.key} className="px-5 py-3">
                 <div className="flex items-baseline justify-between gap-3">
-                  <GermanWord german={m.word.german} article={m.word.article} className="text-[17px] font-semibold" />
+                  <GermanWord german={m.word.german} article={m.word.article} className="text-base font-medium" />
                   <span className="text-right text-ink-soft">{m.word.polish}</span>
                 </div>
                 <div className="text-sm text-ink-soft">Twoja odpowiedź: {m.given ? `„${m.given}”` : 'brak'}</div>
@@ -491,11 +491,11 @@ function GameOver({
       {highScores.length > 0 && (
         <section>
           <Eyebrow className="mb-2 px-5">Najlepsze wyniki</Eyebrow>
-          <ol className="divide-y divide-line overflow-hidden rounded-3xl bg-paper">
+          <ol className="divide-y divide-line overflow-hidden rounded-card bg-paper">
             {highScores.map((s, i) => (
-              <li key={`${s.date}-${i}`} className="flex min-h-12 items-center gap-4 px-5 py-2.5 text-[15px]">
+              <li key={`${s.date}-${i}`} className="flex min-h-12 items-center gap-4 px-5 py-3 text-sm">
                 <span className="tnum w-5 text-center text-ink-soft">{i + 1}</span>
-                <span className={`tnum w-14 font-semibold ${i === rank ? 'text-accent' : ''}`}>{s.score}</span>
+                <span className={`tnum w-14 font-medium ${i === rank ? 'text-accent' : ''}`}>{s.score}</span>
                 <span className="min-w-0 flex-1 truncate text-ink-soft">{s.scope}</span>
               </li>
             ))}

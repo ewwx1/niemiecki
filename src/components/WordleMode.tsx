@@ -69,7 +69,7 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
     e.preventDefault()
     if (!word || finished) return
     if (typed.length !== answer.length) {
-      setMessage(`Wpisz dokładnie ${answer.length} liter.`)
+      setMessage(`Wpisz dokładnie ${answer.length} liter`)
       setShake((n) => n + 1)
       return
     }
@@ -118,8 +118,8 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
           </h1>
           <p className="mx-auto mt-2 max-w-sm text-ink-soft">
             {played > 0
-              ? `Odgadnięte: ${won} z ${played}. Wybierz inny rozdział albo wróć później.`
-              : 'W tym zakresie nie ma pojedynczych słów o długości 3 do 9 liter.'}
+              ? `Odgadnięte: ${won} z ${played}, wybierz inny rozdział albo wróć później`
+              : 'W tym zakresie nie ma pojedynczych słów o długości 3 do 9 liter'}
           </p>
           <Button variant="primary" className="mt-6 min-h-12 px-8" onClick={onExit}>
             Menu
@@ -151,7 +151,7 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
       <Panel>
         <Eyebrow>Wordle · odgadnij niemieckie słowo</Eyebrow>
         <h1 className="mt-3 text-[34px] leading-tight font-semibold tracking-[-0.02em] text-balance">{word.polish}</h1>
-        <p className="mt-1 min-h-6 text-[15px] text-ink-soft">
+        <p className="mt-1 min-h-6 text-sm text-ink-soft">
           {len} liter · {word.category}
           {showHints && ` · zaczyna się na „${answer[0].toUpperCase()}”`}
         </p>
@@ -160,11 +160,11 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
           key={shake}
           role="grid"
           aria-label="Plansza Wordle"
-          className={`mx-auto mt-6 grid gap-1.5 ${shake ? 'animate-nudge' : ''}`}
+          className={`mx-auto mt-6 grid gap-2 ${shake ? 'animate-nudge' : ''}`}
           style={{ maxWidth: len * 56 }}
         >
           {rows.map((row, r) => (
-            <div key={r} role="row" className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${len}, minmax(0, 1fr))` }}>
+            <div key={r} role="row" className="grid gap-2" style={{ gridTemplateColumns: `repeat(${len}, minmax(0, 1fr))` }}>
               {Array.from({ length: len }, (_, c) => {
                 const ch = row.letters[c] ?? ''
                 const st = row.states?.[c]
@@ -175,7 +175,7 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
                     role="gridcell"
                     aria-label={ch ? `${ch}, ${st ? STATE_LABEL[st] : 'wpisana'}` : 'pusta'}
                     style={st ? { animationDelay: `${c * 70}ms` } : undefined}
-                    className={`flex aspect-square items-center justify-center rounded-xl border-2 text-[22px] font-semibold uppercase transition-colors duration-150 ${st ? 'animate-pop' : ''} ${cls}`}
+                    className={`flex aspect-square items-center justify-center rounded-control border-2 text-2xl font-semibold uppercase transition-colors duration-150 ${st ? 'animate-pop' : ''} ${cls}`}
                   >
                     {ch}
                   </div>
@@ -185,14 +185,14 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
           ))}
         </div>
 
-        <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-ink-soft" aria-hidden>
-          <li className="flex items-center gap-1.5">
+        <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-ink-soft" aria-hidden>
+          <li className="flex items-center gap-2">
             <span className="h-3 w-3 rounded bg-accent" /> na miejscu
           </li>
-          <li className="flex items-center gap-1.5">
+          <li className="flex items-center gap-2">
             <span className="h-3 w-3 rounded bg-ink" /> jest, ale gdzie indziej
           </li>
-          <li className="flex items-center gap-1.5">
+          <li className="flex items-center gap-2">
             <span className="h-3 w-3 rounded border border-line bg-mist" /> brak
           </li>
         </ul>
@@ -214,15 +214,15 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
                 spellCheck={false}
                 aria-label={`Wpisz słowo, ${len} liter`}
                 placeholder={`${len} liter`}
-                className="h-14 min-w-0 flex-1 rounded-2xl border border-line bg-mist/60 px-4 text-[19px] tracking-widest uppercase outline-none transition-colors placeholder:tracking-normal placeholder:text-ink-faint placeholder:normal-case focus:border-ink/40 focus:bg-paper"
+                className="h-14 min-w-0 flex-1 rounded-control border border-line bg-mist/60 px-4 text-xl tracking-widest uppercase outline-none transition-colors placeholder:tracking-normal placeholder:text-ink-soft placeholder:normal-case focus:border-accent focus:ring-4 focus:ring-accent/15 focus:bg-paper"
               />
-              <Button type="submit" variant="primary" className="h-14 shrink-0 rounded-2xl px-6">
+              <Button type="submit" variant="primary" className="h-14 shrink-0 rounded-control px-6">
                 Sprawdź
               </Button>
             </div>
             <div className="mt-1 flex items-center justify-between gap-3">
               <span className="text-sm text-ink-soft" role="status">
-                {message || `Próba ${activeRow + 1} z ${WORDLE_TRIES}. Bez ä, ö, ü: pisz a, o, u.`}
+                {message || `Próba ${activeRow + 1} z ${WORDLE_TRIES} · pisz zwykłymi literami`}
               </span>
               <Button variant="quiet" className="shrink-0 px-3" onClick={giveUp}>
                 Poddaję się
@@ -231,15 +231,15 @@ export function WordleMode({ pool, scopeLabel, showHints, onAnswer, onExit }: Pr
           </form>
         ) : (
           <div className="mt-6 animate-enter border-t border-line pt-4">
-            <div className={`flex items-center gap-1.5 text-[17px] font-semibold ${win ? 'text-accent' : ''}`}>
+            <div className={`flex items-center gap-2 text-base font-medium ${win ? 'text-accent' : ''}`}>
               {win ? <CheckIcon /> : <CrossIcon />}
               {win ? `Dobrze, próba ${guesses.length}` : 'Tym razem nie'}
             </div>
-            <p className="mt-1 text-[15px] text-ink-soft">
-              <GermanWord german={word.german} article={word.article} className="font-semibold text-ink" /> · {word.polish}
+            <p className="mt-1 text-sm text-ink-soft">
+              <GermanWord german={word.german} article={word.article} className="font-medium text-ink" /> · {word.polish}
               {word.plural && ` · l.mn. ${word.plural}`}
             </p>
-            {word.exampleSentence && <p className="text-[15px] text-ink-soft">„{word.exampleSentence}”</p>}
+            {word.exampleSentence && <p className="text-sm text-ink-soft">„{word.exampleSentence}”</p>}
             <div className="mt-4 flex items-center justify-end gap-3">
               <span className="text-sm text-ink-soft pointer-coarse:hidden">
                 <Kbd>Enter</Kbd>

@@ -89,9 +89,9 @@ function ClozeRound({ pool, allWords, scopeLabel, showHints, onAnswer, onExit, o
             {correct}/{total}
           </div>
           {total === 0 ? (
-            <p className="mt-2 text-ink-soft">Ten zakres nie ma słów ze zdaniami. Wybierz inny rozdział.</p>
+            <p className="mt-2 text-ink-soft">Ten zakres nie ma słów ze zdaniami, wybierz inny rozdział</p>
           ) : (
-            <p className={`mt-2 font-semibold ${wrong.length === 0 ? 'text-accent' : 'text-ink-soft'}`}>
+            <p className={`mt-2 font-medium ${wrong.length === 0 ? 'text-accent' : 'text-ink-soft'}`}>
               {wrong.length === 0 ? 'Bez błędów' : `Błędy: ${wrong.length}`}
             </p>
           )}
@@ -109,11 +109,11 @@ function ClozeRound({ pool, allWords, scopeLabel, showHints, onAnswer, onExit, o
         {wrong.length > 0 && (
           <section>
             <Eyebrow className="mb-2 px-5">Do powtórki</Eyebrow>
-            <ul className="stagger divide-y divide-line overflow-hidden rounded-3xl bg-paper">
+            <ul className="stagger divide-y divide-line overflow-hidden rounded-card bg-paper">
               {wrong.map((w) => (
                 <li key={w.key} className="px-5 py-3">
                   <div className="flex items-baseline justify-between gap-3">
-                    <GermanWord german={w.german} article={w.article} className="text-[17px] font-semibold" />
+                    <GermanWord german={w.german} article={w.article} className="text-base font-medium" />
                     <span className="text-right text-ink-soft">{w.polish}</span>
                   </div>
                   {w.exampleSentence && <div className="text-sm text-ink-soft">„{w.exampleSentence}”</div>}
@@ -151,11 +151,11 @@ function ClozeRound({ pool, allWords, scopeLabel, showHints, onAnswer, onExit, o
           </span>
           {q.after}
         </p>
-        <p className="mt-2 mb-6 min-h-6 text-[17px] text-ink-soft">
+        <p className="mt-2 mb-6 min-h-6 text-base text-ink-soft">
           {showHints ? `Brakujące słowo: ${q.word.polish}` : ''}
         </p>
 
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {q.options.map((o, i) => (
             <OptionButton
               key={o.key}
@@ -169,12 +169,12 @@ function ClozeRound({ pool, allWords, scopeLabel, showHints, onAnswer, onExit, o
 
         {picked && (
           <div className="mt-5 animate-enter border-t border-line pt-4">
-            <div className={`flex items-center gap-1.5 text-[17px] font-semibold ${ok ? 'text-accent' : ''}`}>
+            <div className={`flex items-center gap-2 text-base font-medium ${ok ? 'text-accent' : ''}`}>
               {ok ? <CheckIcon /> : <CrossIcon />}
               {ok ? 'Dobrze' : 'Nie tym razem'}
             </div>
-            <p className="mt-1 text-[15px] text-ink-soft">
-              <GermanWord german={q.word.german} article={q.word.article} className="font-semibold text-ink" /> · {q.word.polish}
+            <p className="mt-1 text-sm text-ink-soft">
+              <GermanWord german={q.word.german} article={q.word.article} className="font-medium text-ink" /> · {q.word.polish}
               {q.word.plural && ` · l.mn. ${q.word.plural}`}
             </p>
             <div className="mt-4 flex items-center justify-end gap-3">
